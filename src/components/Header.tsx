@@ -5,6 +5,7 @@ import { CollaborationModal } from './CollaborationModal';
 import { ProjectFileControls } from './repository/ProjectFileControls';
 import {
   FolderKanban,
+  LogOut,
   Plus,
   Moon,
   Sun,
@@ -39,6 +40,7 @@ export const Header: React.FC<HeaderProps> = ({
     darkMode,
     setDarkMode,
     loadSampleProject,
+    examplePlace,
     collaborationCode,
     collaborationProject,
     activeUsers,
@@ -151,63 +153,73 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Action Buttons */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', minWidth: 0, overflowX: 'auto' }}>
-          {/* Group Collaboration Button */}
-          <button
-            className="btn btn-sm"
-            onClick={() => setIsCollabModalOpen(true)}
-            style={{
-              padding: '0.35rem 0.65rem',
-              background: isUnsaved ? '#b45309' : collaborationCode ? 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)' : 'var(--bg-tertiary)',
-              color: collaborationCode ? '#ffffff' : 'var(--text-primary)',
-              border: collaborationCode ? 'none' : '1px solid var(--border-color)',
-              fontWeight: 600,
-              whiteSpace: 'nowrap'
-            }}
-            title={isUnsaved
-              ? roomState.reason ?? 'O grupo ainda não tem o que você mudou. O IACASE envia quando a internet voltar.'
-              : collaborationCode
-              ? `Sessão ao vivo: ${collaborationCode} (${activeUsers.length} online), do projeto ${collaborationProject?.acronym ?? ''}.${isOutsideRoom ? ' O projeto aberto não está na sala.' : ''}`
-              : 'Trabalho em grupo / Colaborar em tempo real'}
-          >
-            {collaborationCode ? (
-              <>
-                {isUnsaved ? <CloudOff size={15} /> : <Cloud size={15} className={roomState.state === 'saving' ? 'animate-spin' : ''} />}
-                <span>{isUnsaved ? 'Grupo sem o que você mudou' : collaborationCode}{isOutsideRoom && ` · ${collaborationProject.acronym}`}</span>
-                <span className="px-1.5 py-0.5 text-[10px] bg-white/20 rounded-full font-bold">
-                  {activeUsers.length}
-                </span>
-              </>
-            ) : (
-              <>
-                <Users size={15} />
-                <span>Colaborar em Grupo</span>
-              </>
-            )}
-          </button>
+          {examplePlace ? (
+            // What started here would be lost with the tab. The address without the example brings the projects of the person
+            <a className="btn btn-primary btn-sm" href={window.location.pathname} title="Abrir o IACASE com os seus projetos" style={{ padding: '0.35rem 0.65rem', whiteSpace: 'nowrap', textDecoration: 'none' }}>
+              <LogOut size={15} />
+              <span>Sair do exemplo</span>
+            </a>
+          ) : (
+            <>
+              {/* Group Collaboration Button */}
+              <button
+                className="btn btn-sm"
+                onClick={() => setIsCollabModalOpen(true)}
+                style={{
+                  padding: '0.35rem 0.65rem',
+                  background: isUnsaved ? '#b45309' : collaborationCode ? 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)' : 'var(--bg-tertiary)',
+                  color: collaborationCode ? '#ffffff' : 'var(--text-primary)',
+                  border: collaborationCode ? 'none' : '1px solid var(--border-color)',
+                  fontWeight: 600,
+                  whiteSpace: 'nowrap'
+                }}
+                title={isUnsaved
+                  ? roomState.reason ?? 'O grupo ainda não tem o que você mudou. O IACASE envia quando a internet voltar.'
+                  : collaborationCode
+                  ? `Sessão ao vivo: ${collaborationCode} (${activeUsers.length} online), do projeto ${collaborationProject?.acronym ?? ''}.${isOutsideRoom ? ' O projeto aberto não está na sala.' : ''}`
+                  : 'Trabalho em grupo / Colaborar em tempo real'}
+              >
+                {collaborationCode ? (
+                  <>
+                    {isUnsaved ? <CloudOff size={15} /> : <Cloud size={15} className={roomState.state === 'saving' ? 'animate-spin' : ''} />}
+                    <span>{isUnsaved ? 'Grupo sem o que você mudou' : collaborationCode}{isOutsideRoom && ` · ${collaborationProject.acronym}`}</span>
+                    <span className="px-1.5 py-0.5 text-[10px] bg-white/20 rounded-full font-bold">
+                      {activeUsers.length}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Users size={15} />
+                    <span>Colaborar em Grupo</span>
+                  </>
+                )}
+              </button>
 
-          {/* Sample project */}
-          <button
-            className="btn btn-outline btn-sm"
-            onClick={loadSampleProject}
-            title="Abrir o projeto de exemplo, da biblioteca universitária"
-            style={{ borderColor: 'var(--accent-primary)', color: 'var(--accent-primary)', padding: '0.35rem 0.65rem', whiteSpace: 'nowrap' }}
-          >
-            <Sparkles size={15} />
-            <span>Exemplo</span>
-          </button>
+              {/* Sample project */}
+              <button
+                className="btn btn-outline btn-sm"
+                onClick={loadSampleProject}
+                title="Abrir o projeto de exemplo, da biblioteca universitária"
+                style={{ borderColor: 'var(--accent-primary)', color: 'var(--accent-primary)', padding: '0.35rem 0.65rem', whiteSpace: 'nowrap' }}
+              >
+                <Sparkles size={15} />
+                <span>Exemplo</span>
+              </button>
 
-          <button
-            className="btn btn-primary btn-sm"
-            onClick={onOpenNewProjectModal}
-            style={{ padding: '0.35rem 0.65rem', whiteSpace: 'nowrap' }}
-          >
-            <Plus size={15} />
-            <span>Novo Projeto</span>
-          </button>
+              <button
+                className="btn btn-primary btn-sm"
+                onClick={onOpenNewProjectModal}
+                style={{ padding: '0.35rem 0.65rem', whiteSpace: 'nowrap' }}
+              >
+                <Plus size={15} />
+                <span>Novo Projeto</span>
+              </button>
 
-          <div style={{ height: '18px', width: '1px', background: 'var(--border-color)', margin: '0 0.15rem', flexShrink: 0 }} />
+              <div style={{ height: '18px', width: '1px', background: 'var(--border-color)', margin: '0 0.15rem', flexShrink: 0 }} />
 
-          <ProjectFileControls />
+              <ProjectFileControls />
+            </>
+          )}
 
           {/* Formal Export Modal Trigger */}
           <button

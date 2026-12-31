@@ -49,7 +49,7 @@ interface LiveLink extends RememberedLink {
 }
 
 export const useRepositoryFiles = () => {
-  const { projects, replaceProject, fileBases, rememberFileBase, collaborationProject } = useProject();
+  const { projects, replaceProject, fileBases, rememberFileBase, collaborationProject, examplePlace } = useProject();
   const projectsRef = useRef(projects);
   const replaceRef = useRef(replaceProject);
   const basesRef = useRef(fileBases);
@@ -193,8 +193,9 @@ export const useRepositoryFiles = () => {
     setNews(null);
   }, [news]);
 
-  // The links of the last visits
+  // The links of the last visits. In the example none of their projects is here, and they would all be forgotten
   useEffect(() => {
+    if (examplePlace) return;
     let isGone = false;
     const load = async () => {
       for (const link of await rememberedLinks()) {
@@ -209,7 +210,7 @@ export const useRepositoryFiles = () => {
     return () => {
       isGone = true;
     };
-  }, [start]);
+  }, [start, examplePlace]);
 
   useEffect(() => {
     const lookAtAll = () => links.current.forEach((_link, projectId) => void sync(projectId));

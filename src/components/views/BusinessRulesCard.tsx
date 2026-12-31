@@ -72,7 +72,7 @@ export const BusinessRulesCard: React.FC<BusinessRulesCardProps> = ({ project, o
   };
 
   return (
-    <div className="card">
+    <div className="card" id="regras-de-negocio">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
         <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--accent-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           <Scale size={18} />

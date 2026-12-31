@@ -1388,7 +1388,7 @@ ${fieldsHTML}
       </div>
 
       {/* Section 3: Supplementary / Non-Functional Requirements */}
-      <div className="card">
+      <div className="card" id="requisitos-nao-funcionais">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
           <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--accent-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <Layers size={18} />

@@ -19,7 +19,7 @@ import { PROJECT_STATUS_LABELS } from '../utils/projectStatus';
 import { openQuestions } from '../utils/systemDescription';
 
 export const Sidebar: React.FC = () => {
-  const { currentView, setCurrentView, activeProject, projects, setActiveProjectId } = useProject();
+  const { currentView, setCurrentView, activeProject, projects, setActiveProjectId, examplePlace } = useProject();
 
   const handleItemClick = (viewId: ActiveView) => {
     if (!activeProject && projects.length > 0) {
@@ -48,11 +48,12 @@ export const Sidebar: React.FC = () => {
 
   // In the order of the work: each one starts from what the ones above it say
   const menuItems: { id: ActiveView; label: string; icon: React.ReactNode; badge?: number | string }[] = [
-    {
-      id: 'projects',
+    // From a link of the example, the projects of the person are not here
+    ...(examplePlace ? [] : [{
+      id: 'projects' as const,
       label: 'Gerenciador de Projetos',
       icon: <FolderKanban size={18} />
-    },
+    }]),
     {
       id: 'system-description',
       label: 'Descrição do Sistema',

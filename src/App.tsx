@@ -74,7 +74,7 @@ class ViewErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundar
 }
 
 const MainContent: React.FC = () => {
-  const { currentView, activeProject } = useProject();
+  const { currentView, activeProject, examplePlace } = useProject();
 
   const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);
   const [projectToEdit, setProjectToEdit] = useState<Project | null>(null);
@@ -91,10 +91,15 @@ const MainContent: React.FC = () => {
 
   // Each screen opens at its top, where the activity is, and not where the last one was scrolled to
   const content = useRef<HTMLElement>(null);
-  // With braces: in the newest browsers scrollTo returns a promise, and React would take it for the cleanup
+  // A link of the example may ask for a card in the middle of the screen it opens. Only on the first one, and in development every effect runs twice
+  const shownView = useRef<string | null>(null);
   useLayoutEffect(() => {
-    content.current?.scrollTo({ top: 0 });
-  }, [currentView]);
+    if (shownView.current === currentView) return;
+    const card = shownView.current === null && examplePlace?.section ? document.getElementById(examplePlace.section) : null;
+    shownView.current = currentView;
+    if (card) card.scrollIntoView();
+    else content.current?.scrollTo({ top: 0 });
+  }, [currentView, examplePlace]);
 
   const handleOpenNewProjectModal = () => {
     setProjectToEdit(null);

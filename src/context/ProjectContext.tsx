@@ -15,6 +15,7 @@ import { contentOf, type SyncBase } from '../utils/fileSync';
 import { RoomSync, type RoomState, type RoomVersion } from '../utils/roomSync';
 import { copyBeforeRoom, copyOfGroup, projectOfRoom, withJoinedProject, workPrintOf, type SharedRoom } from '../utils/sharedRoom';
 import { readStored, storedText, type Agreed } from '../utils/storedProjects';
+import { readExampleLink, type ExamplePlace } from '../utils/exampleLink';
 
 export type ActiveView =
   | 'projects'
@@ -41,6 +42,8 @@ interface ProjectContextType {
   activeProject: Project | null;
   currentView: ActiveView;
   darkMode: boolean;
+  /** The page came from a link of the example (see `exampleLink`): only the example is open, and nothing is kept. */
+  examplePlace: ExamplePlace | null;
   
   // Collaboration state
   collaborationCode: string | null;
@@ -103,8 +106,12 @@ const STORAGE_KEY_PROJECTS = 'iacase_projects_v4';
 const STORAGE_KEY_ACTIVE = 'iacase_active_id_v4';
 const STORAGE_KEY_THEME = 'iacase_theme_v4';
 
+/** One for the whole visit: leaving the example loads the page again, without it in the address. */
+const examplePlace = readExampleLink(window.location.search);
+
 export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [stored] = useState(() => {
+    if (examplePlace) return { projects: [opened(sampleProject)], agreed: {} };
     try {
       const { projects, agreed } = readStored(localStorage.getItem(STORAGE_KEY_PROJECTS));
       return { projects: projects?.map(opened) ?? [sampleProject], agreed };
@@ -126,6 +133,7 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, [projects, agreed]);
 
   const [activeProjectId, setActiveProjectIdState] = useState<string | null>(() => {
+    if (examplePlace) return sampleProject.id;
     const savedId = localStorage.getItem(STORAGE_KEY_ACTIVE);
     if (savedId && projects.some(p => p.id === savedId)) return savedId;
     return projects[0]?.id || null;
@@ -138,13 +146,14 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   }, [activeProjectId, projects]);
 
-  const [currentView, setCurrentView] = useState<ActiveView>('projects');
+  const [currentView, setCurrentView] = useState<ActiveView>(examplePlace?.view ?? 'projects');
   const [darkMode, setDarkModeState] = useState<boolean>(() => {
     return localStorage.getItem(STORAGE_KEY_THEME) === 'dark';
   });
 
   // Save to LocalStorage
   useEffect(() => {
+    if (examplePlace) return;
     try {
       localStorage.setItem(STORAGE_KEY_PROJECTS, storedText(projects, agreed));
       setIsStorageFull(false);
@@ -164,6 +173,7 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const fileBases = useMemo(() => Object.fromEntries(Object.entries(agreed).flatMap(([id, { file }]) => (file ? [[id, file]] : []))), [agreed]);
 
   useEffect(() => {
+    if (examplePlace) return;
     if (activeProjectId) {
       localStorage.setItem(STORAGE_KEY_ACTIVE, activeProjectId);
     } else {
@@ -489,6 +499,7 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
         activeProject,
         currentView,
         darkMode,
+        examplePlace,
         collaborationCode: room?.code ?? null,
         collaborationProject: projectOfRoom(projects, room) ?? null,
         activeUsers,

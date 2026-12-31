@@ -27,9 +27,9 @@ const TABS: { id: TabId; label: string; icon: React.ReactNode; countOf: (model: 
 ];
 
 export const DomainModelView: React.FC = () => {
-  const { activeProject } = useProject();
+  const { activeProject, examplePlace } = useProject();
   // Opens where the work stopped, and stays there while the student answers
-  const [current, setCurrent] = useState<TabId>(() => STEPS[activeProject ? stepsDone(activeProject).indexOf(false) : 0]?.id ?? 'map');
+  const [current, setCurrent] = useState<TabId>(() => examplePlace?.tab ?? STEPS[activeProject ? stepsDone(activeProject).indexOf(false) : 0]?.id ?? 'map');
   if (!activeProject) return null;
 
   const model = activeProject.domainModel || EMPTY_DOMAIN_MODEL;

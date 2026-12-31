@@ -924,7 +924,7 @@ ${fieldsHTML}
                           <Edit3 size={13} />
                         </button>
                         <span className="badge badge-primary" style={{ fontSize: '0.7rem' }}>
-                          {category.requirements.length} requisitos
+                          {category.requirements.length} {category.requirements.length === 1 ? 'requisito' : 'requisitos'}
                         </span>
                       </>
                     )}
@@ -1021,7 +1021,7 @@ ${fieldsHTML}
                                   {conceptName || (isReportCat ? 'Relatório sem nome' : 'Geral')}
                                 </h4>
                                 <span className="badge badge-purple" style={{ fontSize: '0.65rem' }}>
-                                  {group.isOwnReport ? 'Relatório' : `${reqs.length} requisitos`}
+                                  {group.isOwnReport ? 'Relatório' : `${reqs.length} ${reqs.length === 1 ? 'requisito' : 'requisitos'}`}
                                 </span>
                               </div>
 

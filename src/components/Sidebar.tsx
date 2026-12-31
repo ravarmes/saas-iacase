@@ -128,6 +128,9 @@ export const Sidebar: React.FC = () => {
         display: 'flex',
         flexDirection: 'column',
         gap: '0.4rem',
+        // In a low window the menu is taller than the screen, and the page itself does not scroll
+        overflowY: 'auto',
+        flexShrink: 0,
         zIndex: 90
       }}
     >

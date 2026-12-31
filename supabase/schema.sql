@@ -35,8 +35,10 @@ $$;
 
 -- 4. Grava o projeto da sala ou, sem p_revision, cria a sala.
 --    Devolve {"revision": 8}. Se um colega gravou antes, não grava nada e devolve também o "project" dele, para o IACASE juntar os dois.
---    O banco é dividido com outros SaaS, e por isso há limites: 3 MB por projeto, 200 salas novas por dia e o total que a tabela ocupa
---    (com 100 MB, nenhuma sala nova; com 200 MB, nenhuma gravação). Criar uma sala apaga as que estão paradas há um ano.
+--    O banco é dividido com outros SaaS, e por isso há limites: 3 MB por projeto, 200 salas novas por dia e a soma dos projetos das
+--    salas (com 60 MB, nenhuma sala nova; com 120 MB, nenhuma gravação). Criar uma sala apaga as que estão paradas há um ano.
+--    A soma é a dos projetos, e não a do disco: cada gravação deixa a versão anterior no disco até a limpeza automática do PostgreSQL,
+--    que em geral roda a cada minuto. Com 150 MB à espera dessa limpeza, a gravação é recusada por um instante, e o IACASE tenta de novo sozinho.
 CREATE OR REPLACE FUNCTION public.saas_iacase_save_project(p_code TEXT, p_name TEXT, p_data JSONB, p_revision BIGINT DEFAULT NULL)
 RETURNS JSONB
 LANGUAGE plpgsql
@@ -46,7 +48,7 @@ AS $$
 DECLARE
     v_code TEXT := upper(trim(p_code));
     v_name TEXT := left(coalesce(p_name, ''), 200);
-    v_size BIGINT := pg_catalog.pg_total_relation_size('public.saas_iacase_projects');
+    v_size BIGINT;
     v_revision BIGINT;
     v_data JSONB;
 BEGIN
@@ -59,8 +61,17 @@ BEGIN
     IF octet_length(p_data::TEXT) > 3000000 THEN
         RAISE EXCEPTION 'O projeto passa de 3 MB, o limite das salas. Diminua as imagens dele: logotipos e protótipos de tela.' USING ERRCODE = '22023';
     END IF;
-    IF v_size > 200 * 1024 * 1024 THEN
+
+    IF p_revision IS NULL THEN
+        DELETE FROM public.saas_iacase_projects WHERE updated_at < now() - INTERVAL '1 year';
+    END IF;
+    SELECT coalesce(sum(pg_catalog.pg_column_size(data)), 0) INTO v_size FROM public.saas_iacase_projects WHERE updated_at >= now() - INTERVAL '1 year';
+    IF v_size > 120 * 1024 * 1024 THEN
         RAISE EXCEPTION 'O banco das salas está cheio, e o que você mudou não chegou ao grupo. Avise quem cuida do IACASE.' USING ERRCODE = '53400';
+    END IF;
+    -- Os projetos ficam na tabela auxiliar (TOAST), em pedaços de até 2 kB
+    IF pg_catalog.pg_stat_get_dead_tuples((SELECT reltoastrelid FROM pg_catalog.pg_class WHERE oid = 'public.saas_iacase_projects'::pg_catalog.regclass)) * 2048 > 150 * 1024 * 1024 THEN
+        RAISE EXCEPTION 'O banco das salas está se limpando. Tente de novo em um minuto.' USING ERRCODE = '53100';
     END IF;
 
     IF p_revision IS NOT NULL THEN
@@ -78,8 +89,7 @@ BEGIN
         RAISE EXCEPTION 'Esta sala não existe mais. O projeto continua no seu navegador.' USING ERRCODE = 'P0002';
     END IF;
 
-    DELETE FROM public.saas_iacase_projects WHERE updated_at < now() - INTERVAL '1 year';
-    IF v_size > 100 * 1024 * 1024 THEN
+    IF v_size > 60 * 1024 * 1024 THEN
         RAISE EXCEPTION 'O banco das salas está quase cheio e não aceita sala nova. Avise quem cuida do IACASE.' USING ERRCODE = '53400';
     END IF;
     IF (SELECT count(*) FROM public.saas_iacase_projects WHERE created_at > now() - INTERVAL '1 day') >= 200 THEN

@@ -29,5 +29,9 @@ export const copyBeforeRoom = (mine: Project, remote: Project, lastPrint: string
   return { ...mine, id: `proj-copy-${Date.now()}`, name: `${mine.name} (antes da sala)` };
 };
 
-/** What the group had, when what was written here without network took its place. */
-export const copyOfGroup = (theirs: Project): Project => ({ ...theirs, id: `proj-copy-${Date.now()}`, name: `${theirs.name} (versão do grupo)` });
+/** What the group had, when what was written here took its place. The time tells one copy from another. */
+export const copyOfGroup = (theirs: Project, now = new Date()): Project => ({
+  ...theirs,
+  id: `proj-copy-${now.getTime()}`,
+  name: `${theirs.name} (versão do grupo, ${now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })})`
+});

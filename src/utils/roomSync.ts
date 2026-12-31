@@ -24,13 +24,15 @@ export interface RoomScreen {
   current: () => Project | undefined;
   receive: (join: (mine: Project) => Project) => void;
   show: (state: RoomState, reason?: string) => void;
-  /** What the group had in the same place, when this side worked without network. */
+  /** What the group had where both wrote at the same time, and what is here took its place. */
   keepCopy: (theirs: Project) => void;
   /** Both sides are equal now. */
   agree?: (project: Project) => void;
 }
 
 const WAITS = { edit: 400, retry: 2000, longestRetry: 30000 };
+/** Two people writing in the same field meet at each save: one copy tells it, until they stop for a while. */
+const SAME_MEETING = 60000;
 
 /**
  * Keeps the project of the screen and the one of the room equal, one question to the database at a time, so that no answer
@@ -46,6 +48,8 @@ export class RoomSync {
   private timer: ReturnType<typeof setTimeout> | undefined;
   /** What was sent and had no answer, short: any of them may have been saved. */
   private unanswered: string[] = [];
+  /** Where both wrote, and when it last happened. */
+  private readonly meetings = new Map<string, number>();
   private hasNews = false;
   private hasMore = false;
   private failures = 0;
@@ -94,6 +98,7 @@ export class RoomSync {
 
   private run(): Promise<void> {
     this.hasMore = true;
+    if (!this.isStopped && this.isPending()) this.screen.show('saving');
     this.running ??= this.work().finally(() => { this.running = null; });
     return this.running;
   }
@@ -113,7 +118,6 @@ export class RoomSync {
         }
         const mine = this.screen.current();
         if (this.isStopped || !mine || !this.isPending()) continue;
-        this.screen.show('saving');
         this.unanswered.push(printOf(contentOf(mine)));
         const answer = await this.line.save(mine, this.agreed.revision);
         if ('project' in answer) {
@@ -143,12 +147,21 @@ export class RoomSync {
   private take(found: RoomVersion): void {
     // The number only grows: a smaller one is an answer that came late
     if (this.isStopped || found.revision <= this.agreed.revision) return;
-    // What this side saved without knowing is not the work of a colleague
-    const before = this.unanswered.includes(printOf(contentOf(found.project))) ? found.project : this.agreed.project;
+    // What this side saved without knowing is not the work of a colleague, and the colleagues were not told of it
+    const isMine = this.unanswered.includes(printOf(contentOf(found.project)));
+    const before = isMine ? found.project : this.agreed.project;
+    if (isMine) this.line.announce();
     const mine = this.screen.current();
-    if (this.failures > 0 && mine && mergeProjects(before, mine, found.project).overlaps) this.screen.keepCopy(found.project);
+    if (mine && this.isNewMeeting(mergeProjects(before, mine, found.project).overlaps)) this.screen.keepCopy(found.project);
     this.screen.receive(current => mergeProjects(before, current, found.project).project);
     this.agree(found);
+  }
+
+  private isNewMeeting(places: string[]): boolean {
+    const now = Date.now();
+    const isNew = places.some(place => now - (this.meetings.get(place) ?? -Infinity) > SAME_MEETING);
+    places.forEach(place => this.meetings.set(place, now));
+    return isNew;
   }
 
   private agree(version: RoomVersion): void {

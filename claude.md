@@ -236,17 +236,22 @@ junta o que cada um mudou. Antes valia o último projeto inteiro que chegasse, e
 - **Quem grava diz de qual versão partiu.** Se a sala já está em outra, o banco não grava e devolve o que tem. Os dois são juntados, e o resultado é enviado.
 - **O que precisa ir é a diferença entre a tela e a última versão em comum**, e não uma marca posta por quem edita: nenhuma função de edição avisa a sala.
 - **Juntar é por campo e por item.** O que só um mudou fica. No mesmo campo, fica o daqui. Apagar não leva o que o outro estava editando. Tarefas e, antes do primeiro caso de uso, requisitos têm o número pelo lugar: são
-  reconhecidos pelo que dizem, e renumerados no fim. Dois itens novos com o mesmo número: o daqui recebe o seguinte, e o que o cita acompanha.
-- **Sem rede, a tela diz** (`roomState`): o botão da sala fica laranja, e a fila tenta de novo sozinha. Na volta, se um colega mudou os mesmos campos, a versão dele fica na lista como cópia, "(versão do grupo)".
+  reconhecidos pelo que dizem, mesmo em outra linha ou com outro nome, e renumerados no fim. Dois itens novos com o mesmo número: o daqui recebe o seguinte, e o que o cita acompanha.
+- **Data de tarefa não é edição.** Mudar uma duração desloca as datas das tarefas seguintes: contar isso como edição trazia de volta tarefa excluída. A junção ignora as datas e roda o motor no fim, também quando muda o início do projeto ou as horas por semana.
+- **Lista sem `id`** (os passos de um fluxo) é juntada lugar por lugar quando ninguém pôs nem tirou nada. Fora disso, fica a daqui inteira.
+- **O que o colega escreveu e perdeu o lugar nunca some calado.** `mergeProjects` devolve onde os dois mexeram (`overlaps`), e a versão dele fica na lista como cópia, "(versão do grupo, 14:32)", com um aviso na tela. No mesmo campo, uma cópia por encontro: a
+  seguinte só depois de um minuto sem os dois se cruzarem nele.
+- **Sem rede, a tela diz** (`roomState`): o botão da sala fica laranja, e a fila tenta de novo sozinha. Uma pergunta sem resposta conta como falta de rede depois de 30 segundos (`LONGEST_ANSWER`): sem esse limite ela segurava a fila, com a tela dizendo que estava salvo.
 - **O aviso se perde quando o canal cai:** por isso a sala é buscada a cada conexão do canal, na volta da internet, na volta à aba e, enquanto o canal não funciona, de dez em dez segundos.
-- **Sair envia antes o que ainda não foi**, e pergunta se não conseguir.
+- **Sair envia antes o que ainda não foi**, e pergunta se não conseguir. Excluir o projeto da sala passa pelo mesmo caminho.
 - **`receive` usa `flushSync`**, e `projectsRef` é escrito num *layout effect*: logo depois de receber, a fila compara a tela com a sala, e a tela já tem de ser a nova.
 - **O banco é dividido com outros SaaS do autor.** Tudo o que é daqui tem o prefixo `saas_iacase_`, e a única fonte é `supabase/schema.sql`: a janela mostra esse mesmo arquivo (`?raw`). Mudou o banco? Mude o
   arquivo, que pode ser rodado de novo, e peça ao autor que o cole no SQL Editor.
 - **A tabela não se abre à API.** Não há login, e a chave é pública: a leitura aberta deixaria qualquer pessoa listar os projetos de todos os grupos. RLS ligada, nenhuma política, e só as funções
   `saas_iacase_open_project` e `saas_iacase_save_project`, que pedem o código da sala. Por isso o código é sorteado com `crypto` e tem dez sinais (`src/utils/roomCode.ts`, com testes).
 - **O aviso não leva o projeto.** `postgres_changes` exigiria a leitura aberta, e a mensagem de *broadcast* tem limite de tamanho: o canal só diz `project-changed`, e quem ouve busca pela função.
-- **O banco tem teto** (`schema.sql`): 3 MB por projeto, 200 salas novas por dia e 200 MB no total, porque um banco cheio para os outros SaaS também. A recusa chega à tela com a frase do próprio SQL.
+- **O banco tem teto** (`schema.sql`): 3 MB por projeto, 200 salas novas por dia e a soma dos projetos (60 MB para sala nova, 120 MB para gravar), porque um banco cheio para os outros SaaS também. A recusa chega à tela com a frase do próprio SQL.
+  O teto não é o tamanho em disco: cada gravação deixa a versão anterior lá até a limpeza do PostgreSQL, o espaço não volta sozinho, e a tabela travaria para sempre. Com muito a limpar, a gravação é recusada por um instante (`53100`), e a fila tenta de novo.
 - **A sala é de um projeto só** (`SharedRoom`, em `src/utils/sharedRoom.ts`, com testes): o que estava aberto quando ela foi criada, ou o que veio ao entrar. O que vai e o que chega mexem só nele, esteja aberto ou não. Antes a sala seguia o projeto aberto: criar outro projeto dentro dela trocava o trabalho do grupo inteiro pelo projeto vazio, e a mudança de um colega caía em cima do projeto que estivesse na tela.
 - **Quem apaga a sua cópia do projeto da sala sai da sala**; o grupo não perde nada.
 - **Entrar de novo na sala não apaga o que foi feito fora dela.** Recarregar a página tira da sala, e o trabalho segue sozinho. `copyBeforeRoom` compara o projeto daqui com o da última vez em que ele e a sala estavam iguais: se mudou, ele fica na lista como cópia, "(antes da sala)", e a janela avisa.

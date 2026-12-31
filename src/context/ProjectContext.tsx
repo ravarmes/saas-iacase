@@ -64,7 +64,8 @@ interface ProjectContextType {
   setActiveProjectId: (id: string | null) => void;
   createProject: (projectData: Partial<Project>) => Project;
   updateProject: (id: string, projectData: Partial<Project>) => void;
-  deleteProject: (id: string) => void;
+  /** The project of the room only goes when the group has the last change. */
+  deleteProject: (id: string) => Promise<void>;
   loadSampleProject: () => void;
   exportProjectJSON: () => void;
   /** Adds the project of a file, or puts it in the place of the one with the given id. */
@@ -245,12 +246,13 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
     return { keptCopy: copy?.name };
   };
 
-  const leaveCollaboration = async (): Promise<boolean> => {
+  const leaveRoom = async (choices: string): Promise<boolean> => {
     const isSent = (await syncRef.current?.finish()) ?? true;
-    if (!isSent && !confirm('O que você mudou por último ainda não chegou ao grupo.\n\nOK: sai assim mesmo. O projeto continua neste navegador.\nCancelar: fica na sala, e o IACASE continua tentando.')) return false;
+    if (!isSent && !confirm(`O que você mudou por último ainda não chegou ao grupo.\n\n${choices}`)) return false;
     changeRoom(null);
     return true;
   };
+  const leaveCollaboration = () => leaveRoom('OK: sai assim mesmo. O projeto continua neste navegador.\nCancelar: fica na sala, e o IACASE continua tentando.');
 
   const activeProject = projects.find(p => p.id === activeProjectId) || null;
 
@@ -330,23 +332,13 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
     );
   };
 
-  const deleteProject = (id: string) => {
+  const deleteProject = async (id: string): Promise<void> => {
     // The group keeps the project: who deleted it only leaves the room.
-    if (id === room?.projectId) {
-      void syncRef.current?.finish();
-      changeRoom(null);
-    }
-    setProjects(prev => {
-      const updated = prev.filter(p => p.id !== id);
-      if (activeProjectId === id) {
-        const nextId = updated[0]?.id || null;
-        setActiveProjectIdState(nextId);
-        if (!nextId) {
-          setCurrentView('projects');
-        }
-      }
-      return updated;
-    });
+    if (id === room?.projectId && !(await leaveRoom('OK: exclui assim mesmo, e essa mudança se perde.\nCancelar: não exclui, e o IACASE continua tentando.'))) return;
+    const nextId = projectsRef.current.find(p => p.id !== id)?.id ?? null;
+    setProjects(prev => prev.filter(p => p.id !== id));
+    setActiveProjectIdState(current => (current === id ? nextId : current));
+    if (!nextId) setCurrentView('projects');
   };
 
   /** The example is a project like the others: what was changed in it only leaves when the person says so. */

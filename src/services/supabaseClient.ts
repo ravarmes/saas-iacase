@@ -66,6 +66,7 @@ export function getSupabaseClient(): SupabaseClient | null {
 
   try {
     supabaseInstance = createClient(cleanUrl, anonKey, {
+      db: { timeout: LONGEST_ANSWER },
       realtime: {
         params: {
           eventsPerSecond: 10,
@@ -78,6 +79,9 @@ export function getSupabaseClient(): SupabaseClient | null {
     return null;
   }
 }
+
+/** Without a limit, one answer that never comes holds all that is written after it. Long enough for 3 MB in a slow network. */
+const LONGEST_ANSWER = 30000;
 
 /** The table and the functions of the shared database carry this prefix: see supabase/schema.sql. */
 const OPEN_ROOM = 'saas_iacase_open_project';

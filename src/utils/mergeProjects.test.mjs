@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { withScheduledDates } from '../services/scheduleEngine.ts';
 import { mergeProjects } from './mergeProjects.ts';
+import { renumberScheduleTasks } from './openedProject.ts';
 
 const requirement = (id, name, more = {}) => ({ id, name, actor: 'Bibliotecário', purpose: '', ...more });
 const task = (id, name, after = [], more = {}) => ({ id, name, assignedResourceIds: [], startDate: '2027-03-01', durationHours: 8, priority: 'Média', status: 'Pendente', dependencies: after, predecessors: after.map(taskId => ({ taskId, type: 'FS', lagDays: 0 })), constraintType: after.length ? 'ASAP' : 'SNET', schedulingMode: 'auto', ...more });
@@ -32,14 +34,14 @@ test('changes in different places stay, whoever made them', () => {
   const { project: merged, overlaps } = mergeProjects(base, mine, theirs);
   assert.equal(merged.client, 'Ifes');
   assert.deepEqual(merged.domainConcepts, [{ id: 'a', name: 'Leitor', description: 'Quem pega livros' }, { id: 'b', name: 'Obra', description: '' }, { id: 'c', name: 'Exemplar' }]);
-  assert.equal(overlaps, false);
+  assert.deepEqual(overlaps, []);
 });
 
 test('in the same field the one of here stays, and it is told', () => {
   const base = project();
   const { project: merged, overlaps } = mergeProjects(base, change(base, p => { p.client = 'Aqui'; }), change(base, p => { p.client = 'Lá'; }));
   assert.equal(merged.client, 'Aqui');
-  assert.equal(overlaps, true);
+  assert.deepEqual(overlaps, ['client']);
 });
 
 test('deleting takes out what nobody touched, and never what the other one was editing', () => {
@@ -93,6 +95,111 @@ test('the tasks are found by what they are, and the links follow the new numbers
   const theirs = change(base, p => { p.scheduleTasks[2].durationHours = 20; p.scheduleTasks.push(task('04', 'Treinar', ['03'])); });
   const { scheduleTasks } = join(base, mine, theirs);
   assert.deepEqual(scheduleTasks.map(t => [t.id, t.name, t.durationHours, t.dependencies]), [['01', 'Descrever', 8, []], ['02', 'Revisar', 8, ['01']], ['03', 'Modelar', 8, ['01']], ['04', 'Implantar', 20, ['03']], ['05', 'Treinar', 8, ['04']]]);
+});
+
+/* The screens run the engine at each change, and a longer task moves the dates of the ones after it. */
+const chain = (names, more = {}) => withScheduledDates(project({ scheduleTasks: names.map((name, i) => task(String(i + 1).padStart(2, '0'), name, i ? [String(i).padStart(2, '0')] : [])), ...more }));
+const rescheduled = (original, edit) => withScheduledDates(change(original, edit));
+const namesOf = p => p.scheduleTasks.map(t => t.name);
+const bothWays = (base, ana, beto, look) => [[ana, beto], [beto, ana]].forEach(([mine, theirs]) => look(mergeProjects(base, mine, theirs).project));
+
+test('a task that only had its dates moved is not one that was being edited: deleted, it stays out', () => {
+  const base = chain(['Descrever', 'Modelar', 'Revisar', 'Implantar']);
+  const ana = rescheduled(base, p => { p.scheduleTasks = [task('01', 'Descrever'), task('02', 'Modelar', ['01']), task('03', 'Implantar', ['02'])]; });
+  const beto = rescheduled(base, p => { p.scheduleTasks[0].durationHours = 40; });
+  bothWays(base, ana, beto, merged => {
+    assert.deepEqual(namesOf(merged), ['Descrever', 'Modelar', 'Implantar']);
+    assert.equal(merged.scheduleTasks[0].durationHours, 40);
+    assert.deepEqual(merged.scheduleTasks, withScheduledDates(merged).scheduleTasks);
+  });
+});
+
+test('a task put in another line is the same task, and what the colleague changed in it stays', () => {
+  const base = chain(['Descrever', 'Modelar', 'Revisar', 'Treinar', 'Implantar']);
+  const ana = rescheduled(base, p => { const [moved] = p.scheduleTasks.splice(3, 1); p.scheduleTasks.splice(1, 0, moved); p.scheduleTasks = renumberScheduleTasks(p.scheduleTasks); });
+  const beto = rescheduled(base, p => { p.scheduleTasks[3].status = 'Concluída'; p.scheduleTasks[0].durationHours = 24; });
+  bothWays(base, ana, beto, merged => {
+    assert.deepEqual(namesOf(merged), ['Descrever', 'Treinar', 'Modelar', 'Revisar', 'Implantar']);
+    assert.deepEqual([merged.scheduleTasks[1].status, merged.scheduleTasks[0].durationHours], ['Concluída', 24]);
+  });
+});
+
+test('the start of the project and the hours of the week also move the dates', () => {
+  const base = chain(['Descrever', 'Modelar', 'Implantar'], { startDate: '2027-03-01' });
+  const beto = rescheduled(base, p => { p.scheduleTasks[0].durationHours = 40; });
+  for (const ana of [rescheduled(base, p => { p.hoursPerWeek = 10; }), rescheduled(base, p => { p.startDate = '2027-04-05'; })]) {
+    bothWays(base, ana, beto, merged => {
+      assert.deepEqual([merged.hoursPerWeek, merged.startDate], [ana.hoursPerWeek, ana.startDate]);
+      assert.deepEqual(merged.scheduleTasks, withScheduledDates(merged).scheduleTasks);
+    });
+  }
+});
+
+test('nobody touched the schedule: its dates stay as they were', () => {
+  const base = project({ scheduleTasks: [task('01', 'Descrever', [], { startDate: '2020-01-01', endDate: '2020-01-01' })] });
+  assert.equal(join(base, change(base, p => { p.client = 'Ifes'; }), change(base, p => { p.description = 'Livros'; })).scheduleTasks[0].startDate, '2020-01-01');
+});
+
+test('each one changes a step of the same use case', () => {
+  const steps = (...actions) => actions.map((action, i) => ({ stepNumber: i + 1, action }));
+  const base = project({ useCases: [useCase('01', 'Emprestar', { mainFlow: steps('Pede', 'Confere', 'Grava'), actors: ['Aluno'] })] });
+  const ana = change(base, p => { p.useCases[0].mainFlow[0].action = 'O aluno pede'; p.useCases[0].actors.push('Bibliotecário'); });
+  const beto = change(base, p => { p.useCases[0].mainFlow[1].action = 'O sistema confere'; p.useCases[0].actors.push('Sistema'); });
+  bothWays(base, ana, beto, merged => {
+    assert.deepEqual(merged.useCases[0].mainFlow, steps('O aluno pede', 'O sistema confere', 'Grava'));
+    assert.deepEqual([...merged.useCases[0].actors].sort(), ['Aluno', 'Bibliotecário', 'Sistema']);
+  });
+  // One more step here: which one is which is a guess, so the steps stay as they are here, and it is told
+  const { project: merged, overlaps } = mergeProjects(base, change(base, p => { p.useCases[0].mainFlow = steps('Pede', 'Procura', 'Confere', 'Grava'); }), beto);
+  assert.equal(merged.useCases[0].mainFlow.length, 4);
+  assert.deepEqual(overlaps, ['useCases/DCU01/mainFlow']);
+});
+
+test('two new criteria with the same number: the one of here takes the next', () => {
+  const criterion = (number, given) => ({ number, given, when: '', then: '' });
+  const base = project({ useCases: [useCase('01', 'Emprestar', { acceptanceCriteria: [criterion(1, 'Com limite')], lastCriterionNumber: 2 })] });
+  const mine = change(base, p => p.useCases[0].acceptanceCriteria.push(criterion(3, 'De Ana')));
+  const theirs = change(base, p => { p.useCases[0].acceptanceCriteria.push(criterion(3, 'De Beto')); p.useCases[0].acceptanceCriteria[0].then = 'Recusa'; });
+  const { project: merged, overlaps } = mergeProjects(base, mine, theirs);
+  assert.deepEqual(merged.useCases[0].acceptanceCriteria, [{ ...criterion(1, 'Com limite'), then: 'Recusa' }, criterion(3, 'De Beto'), criterion(4, 'De Ana')]);
+  assert.deepEqual(overlaps, []);
+});
+
+test('each one deletes the last of a list: the highest number given is not something both wrote', () => {
+  const base = project({ lastRequirementNumber: 3, useCases: [useCase('01', 'Emprestar')] });
+  const { project: merged, overlaps } = mergeProjects(base, change(base, p => { p.lastRequirementNumber = 5; }), change(base, p => { p.lastRequirementNumber = 4; }));
+  assert.equal(merged.lastRequirementNumber, 5);
+  assert.deepEqual(overlaps, []);
+});
+
+test('renamed, and another one put right below: it is still the same requirement', () => {
+  const base = project();
+  const mine = change(base, p => { p.requirementsDoc.functionalCategories[0].requirements = [requirement('RF01', 'Inserir Aluno'), requirement('RF02', 'Cadastrar título'), requirement('RF03', 'Inserir Editora', { purpose: 'Para as compras' })]; p.requirementsDoc.functionalCategories[1].requirements[0].id = 'RF04'; });
+  const theirs = change(base, p => { p.requirementsDoc.functionalCategories[0].requirements[1].purpose = 'Com ISBN'; p.requirementsDoc.businessRules = [{ id: 'RN-01', statement: 'Vale para RF02 e RF03.' }]; });
+  bothWays(base, mine, theirs, merged => {
+    assert.deepEqual(requirementsOf(merged), [['RF01 Inserir Aluno', 'RF02 Cadastrar título', 'RF03 Inserir Editora'], ['RF04 Emprestar exemplar']]);
+    assert.equal(merged.requirementsDoc.functionalCategories[0].requirements[1].purpose, 'Com ISBN');
+    assert.equal(merged.requirementsDoc.businessRules[0].statement, 'Vale para RF02 e RF04.');
+  });
+});
+
+test('a requirement that went to another category is one, with what the colleague changed in it', () => {
+  for (const base of [project(), project({ useCases: [useCase('01', 'Emprestar')] })]) {
+    for (const category of ['c2', 'c3']) {
+      const ana = change(base, p => {
+        const [moved] = p.requirementsDoc.functionalCategories[0].requirements.splice(1, 1);
+        if (category === 'c3') p.requirementsDoc.functionalCategories.push({ id: 'c3', name: 'Outros', description: '', requirements: [] });
+        p.requirementsDoc.functionalCategories.find(c => c.id === category).requirements.unshift(moved);
+        if (!base.useCases.length) p.requirementsDoc.functionalCategories.flatMap(c => c.requirements).forEach((r, i) => { r.id = `RF0${i + 1}`; });
+      });
+      const beto = change(base, p => { p.requirementsDoc.functionalCategories[0].requirements[1].purpose = 'Com ISBN'; });
+      bothWays(base, ana, beto, merged => {
+        const found = merged.requirementsDoc.functionalCategories.flatMap(c => c.requirements.map(r => [c.id, r.name, r.purpose])).filter(([, name]) => name === 'Inserir Obra');
+        assert.deepEqual(found, [[category, 'Inserir Obra', 'Com ISBN']]);
+        assert.deepEqual(requirementsOf(merged), requirementsOf(ana));
+      });
+    }
+  }
 });
 
 test('a line to a class the other one deleted goes with it', () => {

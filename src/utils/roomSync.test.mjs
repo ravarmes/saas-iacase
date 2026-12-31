@@ -155,6 +155,43 @@ test('the answer was lost on the way, and what was saved is not a change of some
   assert.equal(ana.copies.length, 0);
 });
 
+test('the answer was lost on the way: the colleague still hears of the change', async () => {
+  const server = newServer(project());
+  const [ana, beto] = [enter(server), enter(server)];
+  server.loseAnswers = 1;
+  ana.write({ client: 'Ifes' });
+  await until(isSettled(server, ana, beto), 'Beto recebe sem ninguém escrever de novo');
+  assert.equal(beto.project.client, 'Ifes');
+});
+
+test('both online write in the same place: what the colleague wrote is kept once, and not at each save', async () => {
+  const server = newServer(project());
+  const [ana, beto] = [enter(server, { edit: 60, retry: 10, longestRetry: 20 }), enter(server)];
+  for (const text of ['A', 'A biblioteca', 'A biblioteca empresta']) {
+    ana.write({ description: text });
+    beto.write({ description: `Beto: ${text}` });
+    await until(isSettled(server, ana, beto), 'as telas iguais');
+  }
+  assert.equal(server.project.description, 'A biblioteca empresta');
+  assert.deepEqual(ana.copies.map(c => c.description), ['Beto: A']);
+  ana.write({ client: 'De Ana' });
+  beto.write({ client: 'De Beto' });
+  await until(isSettled(server, ana, beto), 'as telas iguais');
+  assert.deepEqual(ana.copies.map(c => c.client), ['', 'De Beto']);
+});
+
+test('while an answer takes long, the state does not say that all is saved', async () => {
+  const server = newServer(project());
+  const ana = enter(server);
+  server.openDelays = [80];
+  ana.sync.news();
+  await until(() => server.opens === 1, 'Ana pergunta');
+  ana.write({ client: 'Ifes' });
+  await pause(30);
+  assert.equal(ana.state, 'saving');
+  await until(isSettled(server, ana), 'a tela igual ao banco');
+});
+
 test('leaving sends what was still here, and says when it could not', async () => {
   const server = newServer(project());
   const ana = enter(server, { edit: 5000, retry: 5000, longestRetry: 5000 });

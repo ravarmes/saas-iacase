@@ -235,9 +235,9 @@ export const Header: React.FC<HeaderProps> = ({
             background: 'var(--bg-secondary)', border: '1px solid var(--accent-warning)', borderRadius: 'var(--radius-md)', boxShadow: 'var(--shadow-lg)', fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: 1.5
           }}
         >
-          <CloudOff size={18} color="var(--accent-warning)" style={{ flexShrink: 0, marginTop: '0.15rem' }} />
+          <Users size={18} color="var(--accent-warning)" style={{ flexShrink: 0, marginTop: '0.15rem' }} />
           <span>
-            Enquanto você estava sem internet, um colega mudou os mesmos pontos que você. Ficou o que você escreveu, e a versão dele está na lista de projetos, em <strong>{groupCopy}</strong>. Comparem as duas.
+            Um colega e você mudaram o mesmo ponto ao mesmo tempo. Ficou o que você escreveu, e a versão do grupo está na lista de projetos, em <strong>{groupCopy}</strong>. Comparem as duas.
           </span>
           <button className="btn btn-outline btn-sm" style={{ padding: '0.15rem' }} onClick={clearGroupCopy} aria-label="Fechar o aviso"><X size={13} /></button>
         </div>

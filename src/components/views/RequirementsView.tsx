@@ -1584,9 +1584,8 @@ ${fieldsHTML}
                 </div>
                 {batchKind === 'Processo' && (
                   <span style={{ fontSize: '0.775rem', color: 'var(--text-muted)', marginTop: '0.4rem' }}>
-                    Remover um evento é para o que foi cadastrado por engano: o registro sai das listas, e o histórico guarda quem
-                    removeu e por quê. Depois de gerar, troque o verbo pelo que se diz no negócio: "Inserir Empréstimo" vira
-                    "Emprestar exemplar".
+                    Excluir é para o lançamento feito por engano: o registro sai das listas, e o histórico guarda quem excluiu e por
+                    quê. Se ele precisa continuar à vista como cancelado, como um pedido, acrescente depois o requisito Cancelar.
                   </span>
                 )}
               </div>
@@ -1647,7 +1646,7 @@ ${fieldsHTML}
                   <input
                     type="text"
                     className="form-input"
-                    placeholder={editingRF.req.reportKey ? 'Ex.: Obras mais emprestadas' : 'Ex.: Inserir Aluno'}
+                    placeholder={editingRF.req.reportKey ? 'Ex.: Obras mais emprestadas' : 'Ex.: Incluir Aluno'}
                     value={editingRF.req.name}
                     onChange={e => setEditingRF({ ...editingRF, req: { ...editingRF.req, name: e.target.value } })}
                   />

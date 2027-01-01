@@ -82,20 +82,20 @@ test('what was left for later is not asked for', () => {
 test('registrations and events get the same four operations', () => {
   const { categories, added, skipped } = generateConceptRequirements([], library().domainConcepts, 'Bibliotecária');
   assert.deepEqual(names(categories), [
-    ['Manutenção de Cadastros', ['Inserir Aluno', 'Alterar Aluno', 'Remover Aluno', 'Consultar Aluno']],
-    ['Processos de Negócio', ['Inserir Empréstimo', 'Alterar Empréstimo', 'Remover Empréstimo', 'Consultar Empréstimo']],
+    ['Manutenção de Cadastros', ['Incluir Aluno', 'Alterar Aluno', 'Excluir Aluno', 'Visualizar Aluno']],
+    ['Processos de Negócio', ['Incluir Empréstimo', 'Alterar Empréstimo', 'Excluir Empréstimo', 'Visualizar Empréstimo']],
     ['Relatórios', []]
   ]);
   assert.equal(added, 8);
   assert.deepEqual(skipped, []);
-  assert.match(categories[1].requirements[2].purpose, /por engano. O histórico guarda quem removeu/);
+  assert.match(categories[1].requirements[2].purpose, /por engano. O histórico guarda quem excluiu/);
 });
 
 test('a concept that already has requirements is left alone, so renaming and deleting are not undone', () => {
   const { requirementsDoc, domainConcepts } = library();
   const concepts = [...domainConcepts, { id: 'r', name: 'Reserva', category: 'Processo', description: '' }];
   const { categories, added, skipped } = generateConceptRequirements(requirementsDoc.functionalCategories, concepts, 'Bibliotecária');
-  assert.deepEqual(categories[1].requirements.map(r => r.name), ['Emprestar exemplar', 'Cancelar empréstimo', 'Inserir Reserva', 'Alterar Reserva', 'Remover Reserva', 'Consultar Reserva']);
+  assert.deepEqual(categories[1].requirements.map(r => r.name), ['Emprestar exemplar', 'Cancelar empréstimo', 'Incluir Reserva', 'Alterar Reserva', 'Excluir Reserva', 'Visualizar Reserva']);
   assert.equal(added, 4);
   assert.deepEqual(skipped, ['Aluno', 'Empréstimo']);
   assert.equal(requirementsDoc.functionalCategories[1].requirements.length, 2, 'the current document is not changed');
@@ -107,17 +107,19 @@ test('only the operations that were chosen become requirements', () => {
     { id: 'd', name: 'Devolução', category: 'Processo', description: '' },
     { id: 'm', name: 'Multa', category: 'Processo', description: '' }
   ];
-  const { categories, added } = generateConceptRequirements([], concepts, '', ({ id }, verb) => id === 'a' || (id === 'd' && verb === 'Inserir'));
+  const { categories, added } = generateConceptRequirements([], concepts, '', ({ id }, verb) => id === 'a' || (id === 'd' && verb === 'Incluir'));
   assert.equal(added, 5);
-  assert.deepEqual(categories[1].requirements.map(({ name }) => name), ['Inserir Devolução']);
+  assert.deepEqual(categories[1].requirements.map(({ name }) => name), ['Incluir Devolução']);
   assert.deepEqual(conceptsWithoutRequirements(categories, concepts).map(({ name }) => name), ['Multa'], 'the concept left without any is offered again');
 });
 
 test('a project drafted with an older verb does not get the concept twice', () => {
-  const old = [{ id: 'c1', name: 'Manutenção de Cadastros', description: '', requirements: [{ id: 'RF01', name: 'Consultar Aluno', actor: '', purpose: '', linkedUseCaseIds: [] }] }];
-  const { added, skipped } = generateConceptRequirements(old, [{ id: 'a', name: 'Aluno', category: 'Cadastro', description: '' }], 'Bibliotecária');
-  assert.equal(added, 0);
-  assert.deepEqual(skipped, ['Aluno']);
+  ['Inserir', 'Remover', 'Consultar', 'Registrar', 'Cancelar'].forEach(verb => {
+    const old = [{ id: 'c1', name: 'Manutenção de Cadastros', description: '', requirements: [{ id: 'RF01', name: `${verb} Aluno`, actor: '', purpose: '', linkedUseCaseIds: [] }] }];
+    const { added, skipped } = generateConceptRequirements(old, [{ id: 'a', name: 'Aluno', category: 'Cadastro', description: '' }], 'Bibliotecária');
+    assert.equal(added, 0, verb);
+    assert.deepEqual(skipped, ['Aluno'], verb);
+  });
 });
 
 test('one use case per requirement, also in a registration, the processes first', () => {
@@ -322,7 +324,7 @@ test('a change that renumbers nothing writes only the document', () => {
 });
 
 test('a requirement typed by hand with the name of an operation counts: the concept is not generated over it', () => {
-  const typed = [category('c1', 'Manutenção de Cadastros', [req('RF01', 'Inserir aluno', 'Geral'), req('RF02', 'Consultar Multa', undefined)])];
+  const typed = [category('c1', 'Manutenção de Cadastros', [req('RF01', 'Incluir aluno', 'Geral'), req('RF02', 'Visualizar Multa', undefined)])];
   const concepts = [...library().domainConcepts, { id: 'm', name: 'Multa', category: 'Processo', description: '' }];
   const { added, skipped } = generateConceptRequirements(typed, concepts, '');
   assert.deepEqual(skipped, ['Aluno', 'Multa']);

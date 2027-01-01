@@ -35,10 +35,14 @@ As regras de leitura do documento vivem em `src/utils/requirementsUtils.ts`. `Re
 
 ## ⚖️ Regras de Negócio: a lista de Regras de Negócio e os RNF
 
-As quatro operações (inserir, alterar, remover e consultar) são geradas para **todo** conceito, cadastro ou evento
-(`CONCEPT_OPERATIONS`, em `requirementPlan.ts`). Remover um evento é para o que foi cadastrado por engano. O aluno exclui o que não existe no
-sistema e troca o verbo pelo do negócio. **O verbo da consulta é sempre "Consultar"** (autor, 31/12/2026), nunca buscar, pesquisar ou
-visualizar; "Visualizar", dos projetos antigos, continua reconhecido (`OPERATION_VERBS`).
+**Incluir, Alterar, Excluir e Visualizar** (autor, 01/01/2027) são geradas para **todo** conceito, com os mesmos nomes no cadastro e no processo
+(`CONCEPT_OPERATIONS`, em `requirementPlan.ts`). São os do menu padrão do TOTVS Protheus, o padrão de mercado que ele escolheu, e não pedem troca: o
+aluno desmarca o que o sistema não tem e acrescenta o que só o negócio dele faz (renovar, devolver, quitar). Trocar o nome pelo do negócio
+("Emprestar exemplar") é opcional; o exemplo da biblioteca usa os quatro.
+
+- **Excluir** é para o lançamento feito por engano: sai das listas. **Cancelar** não é gerado: é requisito a mais, para quando o registro continua à
+  vista como cancelado.
+- Inserir, Remover, Consultar, Registrar e Cancelar, dos projetos antigos, continuam reconhecidos (`OPERATION_VERBS`), e nada é renomeado sozinho.
 
 Regra de negócio não é requisito: ela valeria mesmo com fichas de papel. Por isso tem lista própria no Documento de Requisitos
 (seção 4, `requirementsDoc.businessRules`), e requisito e critério de aceite **apontam** para ela. O código vive em

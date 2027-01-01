@@ -11,11 +11,11 @@ interface ConceptPlanDialogProps {
 }
 
 const SECTIONS: { kind: DomainConceptCategory; title: string; hint: string }[] = [
-  { kind: 'Cadastro', title: 'Cadastros', hint: 'Quase sempre as quatro. O que vem pronto de outro sistema só se consulta.' },
+  { kind: 'Cadastro', title: 'Cadastros', hint: 'Quase sempre as quatro. O que vem pronto de outro sistema só se visualiza.' },
   {
     kind: 'Processo',
     title: 'Processos',
-    hint: 'O que acontece uma vez e pronto, como uma devolução, costuma ter só o Inserir. Depois de criar, troque o verbo pelo do negócio: "Inserir Empréstimo" vira "Emprestar exemplar".'
+    hint: 'O que acontece uma vez e pronto, como uma devolução, costuma ter só o Incluir. O que só o seu negócio faz, como renovar ou cancelar, você acrescenta depois de criar.'
   }
 ];
 

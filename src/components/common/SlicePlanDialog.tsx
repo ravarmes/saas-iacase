@@ -4,7 +4,7 @@ import type { SliceKind, SlicePlan } from '../../utils/requirementPlan';
 
 const KIND_TITLES: { kind: SliceKind; title: string; rule: string }[] = [
   { kind: 'process', title: 'Processos de negócio', rule: 'um caso de uso por ação do negócio' },
-  { kind: 'registration', title: 'Cadastros', rule: 'um caso de uso por operação: inserir, alterar, remover, consultar' },
+  { kind: 'registration', title: 'Cadastros', rule: 'um caso de uso por operação: incluir, alterar, excluir, visualizar' },
   { kind: 'report', title: 'Relatórios', rule: 'um caso de uso por relatório' }
 ];
 

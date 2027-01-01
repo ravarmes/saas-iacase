@@ -29,25 +29,26 @@ export interface ConceptOperation {
 }
 
 /**
- * The same four operations for registrations and for events. Removing an event is for one recorded by mistake: it leaves
- * the lists, and the history keeps who removed it and why. The student then takes out the ones the system does not have
- * and swaps the verb for the one of the business ("Inserir Empréstimo" becomes "Emprestar exemplar").
+ * The same four operations, with the same names, for registrations and for events: the ones of the standard menu of TOTVS
+ * Protheus. Excluding an event is for one recorded by mistake: it leaves the lists, and the history keeps who did it and why.
+ * The names may stay as they are. The student takes out the operations the system does not have and adds what only the
+ * business does, like renewing, or cancelling when the record stays in sight as cancelled.
  */
 export const CONCEPT_OPERATIONS: Record<DomainConceptCategory, ConceptOperation[]> = {
   Cadastro: [
-    { verb: 'Inserir', purpose: c => `Permitir o cadastramento e inclusão de ${c}.` },
-    { verb: 'Alterar', purpose: c => `Permitir a atualização dos dados de ${c}.` },
-    { verb: 'Remover', purpose: c => `Permitir a remoção/inativação de ${c}.` },
-    { verb: 'Consultar', purpose: c => `Listar ${c}, com filtros, e abrir os dados de um registro na mesma tela.` }
+    { verb: 'Incluir', purpose: c => `Permitir a inclusão de ${c}.` },
+    { verb: 'Alterar', purpose: c => `Permitir a alteração dos dados de ${c}.` },
+    { verb: 'Excluir', purpose: c => `Permitir a exclusão ou a inativação de ${c}.` },
+    { verb: 'Visualizar', purpose: c => `Listar ${c}, com filtros, e abrir os dados de um registro na mesma tela.` }
   ],
   Processo: [
-    { verb: 'Inserir', purpose: c => `Permitir o registro de ${c}, com a data e quem registrou.` },
+    { verb: 'Incluir', purpose: c => `Permitir o registro de ${c}, com a data e quem incluiu.` },
     { verb: 'Alterar', purpose: c => `Permitir a correção dos dados de ${c}.` },
     {
-      verb: 'Remover',
-      purpose: c => `Permitir a remoção de ${c} por engano. O histórico guarda quem removeu, quando e por quê.`
+      verb: 'Excluir',
+      purpose: c => `Permitir a exclusão de ${c} em caso de lançamento por engano. O histórico guarda quem excluiu, quando e por quê.`
     },
-    { verb: 'Consultar', purpose: c => `Listar ${c}, com filtros, e abrir os dados de um registro na mesma tela.` }
+    { verb: 'Visualizar', purpose: c => `Listar ${c}, com filtros, e abrir os dados de um registro na mesma tela.` }
   ]
 };
 
@@ -74,8 +75,8 @@ export const conceptCategoryOf = (categoryName: string): DomainConceptCategory |
   return isProcessCategory(categoryName) ? 'Processo' : null;
 };
 
-/** The last three are what older projects have for the operations of an event and for the query. */
-const OPERATION_VERBS = ['Inserir', 'Alterar', 'Remover', 'Consultar', 'Registrar', 'Cancelar', 'Visualizar'];
+/** The last five are what older projects have: their concepts are not generated again. */
+const OPERATION_VERBS = ['Incluir', 'Alterar', 'Excluir', 'Visualizar', 'Inserir', 'Remover', 'Consultar', 'Registrar', 'Cancelar'];
 
 /** Belongs to the concept, or was typed by hand with the name the generator would give it. */
 export const isOfConcept = (requirement: FunctionalRequirement, concept: string): boolean =>

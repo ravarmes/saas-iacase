@@ -12,6 +12,8 @@ interface AddNamesFormProps {
   existing?: string[];
   /** When given, the button also works with the field empty, and creates an item to be named in its own line. */
   onAddBlank?: () => void;
+  /** In the place of the plus sign, where two of these forms are side by side. */
+  icon?: React.ReactNode;
   /** Id of a datalist with suggestions. */
   list?: string;
   style?: React.CSSProperties;
@@ -20,7 +22,7 @@ interface AddNamesFormProps {
 }
 
 /** Adds items by name, one or several separated by commas. The button says how many before they are created. */
-export const AddNamesForm: React.FC<AddNamesFormProps> = ({ button, placeholder, label, onAdd, existing, onAddBlank, list, style, inputStyle, buttonStyle }) => {
+export const AddNamesForm: React.FC<AddNamesFormProps> = ({ button, placeholder, label, onAdd, existing, onAddBlank, icon = <Plus size={14} />, list, style, inputStyle, buttonStyle }) => {
   const [text, setText] = useState('');
   const [alreadyThere, setAlreadyThere] = useState<string[]>([]);
   const { added, repeated } = newNames(text, existing);
@@ -53,7 +55,7 @@ export const AddNamesForm: React.FC<AddNamesFormProps> = ({ button, placeholder,
           style={{ minWidth: 0, ...inputStyle }}
         />
         <button type="submit" className="btn btn-primary btn-sm" disabled={isBlank && !onAddBlank} style={{ whiteSpace: 'nowrap', ...buttonStyle }}>
-          <Plus size={14} />
+          {icon}
           <span>{added.length > 1 ? `${button} (${added.length})` : button}</span>
         </button>
       </form>

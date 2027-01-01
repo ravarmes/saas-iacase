@@ -33,7 +33,6 @@ import {
   Boxes,
   Lightbulb,
   Network,
-  Plus,
   Trash2,
   Sparkles,
   ArrowUpRight,
@@ -192,10 +191,10 @@ const ClassDiagramEditor: React.FC<ClassDiagramEditorProps> = ({ part, onOpenObj
     setIsPropertiesPanelHidden(false);
   };
 
-  const newClass = (label: string): DiagramNode => ({
+  const newClass = (label: string, placed = nodes): DiagramNode => ({
     id: newId('cls'),
     type: 'uml_class',
-    ...freePlace(nodes),
+    ...freePlace(placed),
     width: 160,
     height: 120,
     label,
@@ -209,6 +208,12 @@ const ClassDiagramEditor: React.FC<ClassDiagramEditorProps> = ({ part, onOpenObj
     const added = newClass(isConceptual ? 'Novo conceito' : 'NovaClasse');
     handleUpdateNodes([...nodes, added]);
     openCreated(added.id);
+  };
+  const handleAddClasses = (names: string[]) => {
+    const all = names.reduce((placed, name) => [...placed, newClass(name, placed)], nodes);
+    handleUpdateNodes(all);
+    setCreatedId(null);
+    selectNode(all[nodes.length].id);
   };
 
   // Generated the first time only: afterwards the user's objects, values and links are kept.
@@ -342,10 +347,16 @@ const ClassDiagramEditor: React.FC<ClassDiagramEditorProps> = ({ part, onOpenObj
       >
         {/* Group 1: UML Element Actions */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-          <button className="btn btn-primary btn-sm" onClick={handleAddClass}>
-            <Plus size={14} />
-            <span>Classe</span>
-          </button>
+          {/* In the class diagram, two contexts may have a class with the same name */}
+          <AddNamesForm
+            button="Classe"
+            placeholder={isConceptual ? 'Ex.: Cliente, Veículo' : 'Ex.: Cliente, Veiculo'}
+            label="Novas classes"
+            existing={isConceptual ? nodes.map(({ label }) => label) : undefined}
+            onAdd={handleAddClasses}
+            onAddBlank={handleAddClass}
+            inputStyle={{ width: '200px', padding: '0.3rem 0.6rem', fontSize: '0.8rem' }}
+          />
           <button
             className="btn btn-generator btn-sm"
             onClick={() => setIsPlanOpen(true)}

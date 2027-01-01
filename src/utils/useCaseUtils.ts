@@ -61,6 +61,31 @@ export function computeHierarchicalStepLabels(steps: FlowStep[], parentPrefix?: 
   });
 }
 
+/** One use case for each name, numbered in the order of the list, with the flow the student writes over. */
+export const newUseCases = (names: string[], useCases: UseCase[], lastNumber?: number): UseCase[] => {
+  const first = nextUseCaseNumber(useCases, lastNumber);
+  return names.map((name, index) => {
+    const idSeq = String(first + index).padStart(2, '0');
+    return {
+      id: `DCU${idSeq}`,
+      code: `UC${idSeq}`,
+      name,
+      summary: 'Descrição sucinta do objetivo do ator ao utilizar este caso de uso.',
+      actors: ['Usuário'],
+      preConditions: [],
+      postConditions: [],
+      mainFlow: [
+        { stepNumber: 1, action: 'O ator inicia a funcionalidade.' },
+        { stepNumber: 2, action: 'O sistema solicita as informações.' },
+        { stepNumber: 3, action: 'O ator fornece os dados e confirma.' },
+        { stepNumber: 4, action: 'O sistema valida e salva o registro.' }
+      ],
+      alternativeFlows: [],
+      linkedRequirementIds: []
+    };
+  });
+};
+
 /** Before the number was the highest plus one, a deletion followed by a creation repeated it. */
 export const renumberUseCase = (useCases: UseCase[], index: number, lastNumber?: number): UseCase[] => {
   const idSeq = String(nextUseCaseNumber(useCases, lastNumber)).padStart(2, '0');

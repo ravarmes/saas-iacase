@@ -16,7 +16,10 @@ import {
   drawingOfUseCases,
   itemsOfUseCases
 } from '../../utils/mermaid/useCaseText';
+import { AddNamesForm } from '../common/AddNamesForm';
 import { MermaidCanvas } from '../common/MermaidCanvas';
+
+const toolbarInput: React.CSSProperties = { width: '145px', padding: '0.3rem 0.5rem', fontSize: '0.8rem' };
 
 const TYPE_NAMES: Partial<Record<DiagramNodeType, string>> = { actor: 'Ator', usecase: 'Caso de uso', system_boundary: 'Fronteira do sistema' };
 
@@ -61,14 +64,17 @@ const UseCaseDiagram: React.FC<{ project: Project }> = ({ project: activeProject
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [selectedId, nodes, edges]);
 
-  const create = (type: DiagramNodeType, label: string, extra: Partial<DiagramNode> = {}) => {
-    const added: DiagramNode = { id: newId('node'), type, x: 0, y: 0, width: 140, height: 50, label, ...extra };
-    updateUseCaseDiagram(current => ({ ...current, nodes: [...current.nodes, added] }));
-    setSelectedId(added.id);
-    setCreatedId(added.id);
+  const create = (type: 'actor' | 'usecase', labels: string[]): DiagramNode[] => {
+    // A new use case goes to the frame of the selected one, or to the first
+    const place = type === 'usecase' ? { boundaryId: (selectedNode && boundaryIdOf(selectedNode, boundaries)) ?? boundaries[0]?.id ?? '' } : {};
+    const added = labels.map((label): DiagramNode => ({ id: newId('node'), type, x: 0, y: 0, width: 140, height: 50, label, ...place }));
+    updateUseCaseDiagram(current => ({ ...current, nodes: [...current.nodes, ...added] }));
+    setSelectedId(added[0].id);
+    setCreatedId(undefined);
+    return added;
   };
-  // A new use case goes to the frame of the selected one, or to the first
-  const handleAddUseCase = () => create('usecase', 'Novo caso de uso', { boundaryId: (selectedNode && boundaryIdOf(selectedNode, boundaries)) ?? boundaries[0]?.id ?? '' });
+  const createBlank = (type: 'actor' | 'usecase') => setCreatedId(create(type, [type === 'actor' ? 'Novo ator' : 'Novo caso de uso'])[0].id);
+  const namesOf = (type: DiagramNodeType): string[] => nodes.filter(node => node.type === type).map(({ label }) => label);
   const handleAddBoundary = () => {
     // Who is loose enters the first frame: until then there was nowhere to be
     const id = newId('node-sb');
@@ -107,14 +113,26 @@ const UseCaseDiagram: React.FC<{ project: Project }> = ({ project: activeProject
     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', height: 'calc(100vh - 110px)' }}>
       <div className="glass-panel" style={{ padding: '0.55rem 1rem', display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem 1.25rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
-          <button className="btn btn-secondary btn-sm" onClick={() => create('actor', 'Novo ator')}>
-            <User size={14} color="var(--accent-primary)" />
-            <span>Ator</span>
-          </button>
-          <button className="btn btn-secondary btn-sm" onClick={handleAddUseCase}>
-            <Circle size={14} color="var(--accent-secondary)" />
-            <span>Caso de uso</span>
-          </button>
+          <AddNamesForm
+            button="Ator"
+            icon={<User size={14} />}
+            placeholder="Ex.: Aluno, Gerente"
+            label="Novos atores"
+            existing={namesOf('actor')}
+            onAdd={names => create('actor', names)}
+            onAddBlank={() => createBlank('actor')}
+            inputStyle={toolbarInput}
+          />
+          <AddNamesForm
+            button="Caso de uso"
+            icon={<Circle size={14} />}
+            placeholder="Ex.: Abrir, Fechar"
+            label="Novos casos de uso"
+            existing={namesOf('usecase')}
+            onAdd={names => create('usecase', names)}
+            onAddBlank={() => createBlank('usecase')}
+            inputStyle={toolbarInput}
+          />
           <button className="btn btn-secondary btn-sm" onClick={handleAddBoundary}>
             <Square size={14} color="var(--accent-purple)" />
             <span>Fronteira</span>
@@ -175,7 +193,7 @@ const UseCaseDiagram: React.FC<{ project: Project }> = ({ project: activeProject
             setCreatedId(undefined);
           }}
           linking={isConnecting ? { sourceId: connectSourceId, onPick: handlePick } : undefined}
-          onCreate={handleAddUseCase}
+          onCreate={() => createBlank('usecase')}
           onExport={() => exportUseCaseDiagramToPNG(activeProject)}
           empty={
             <>

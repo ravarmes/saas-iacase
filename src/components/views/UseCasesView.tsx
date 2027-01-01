@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { useProject } from '../../context/ProjectContext';
 import type { UseCase, AlternativeFlow, FlowStep } from '../../types/project';
 import { changeById } from '../../utils/arrayUtils';
-import { changeConditions, computeHierarchicalStepLabels, renumberUseCase, primaryActorOf, secondaryActorsOf, withActors, withPrimaryActor, type ConditionField } from '../../utils/useCaseUtils';
-import { DEFAULT_FLOW_STEP, DEFAULT_FLOW_TITLE, moveLegacyCriteria, nextUseCaseNumber } from '../../utils/acceptanceCriteria';
+import { changeConditions, computeHierarchicalStepLabels, newUseCases, renumberUseCase, primaryActorOf, secondaryActorsOf, withActors, withPrimaryActor, type ConditionField } from '../../utils/useCaseUtils';
+import { DEFAULT_FLOW_STEP, DEFAULT_FLOW_TITLE, moveLegacyCriteria } from '../../utils/acceptanceCriteria';
 import { addPlannedUseCases, planUseCases, requirementIdsOfUseCase } from '../../utils/requirementPlan';
+import { AddNamesForm } from '../common/AddNamesForm';
 import { BufferedTextArea } from '../common/BufferedTextInput';
 import { GrowingInput } from '../common/GrowingInput';
 import { ContextPicker } from '../common/ContextPicker';
@@ -121,28 +122,10 @@ export const UseCasesView: React.FC = () => {
   const handleChangeConditions = (field: ConditionField, text: string) =>
     handleChangeActiveUseCase(uc => changeConditions(uc, field, text));
 
-  const handleCreateUseCase = () => {
-    const idSeq = String(nextUseCaseNumber(useCases, activeProject.lastUseCaseNumber)).padStart(2, '0');
-    const newId = `DCU${idSeq}`;
-    const newUC: UseCase = {
-      id: newId,
-      code: `UC${idSeq}`,
-      name: 'Novo Caso de Uso',
-      summary: 'Descrição sucinta do objetivo do ator ao utilizar este caso de uso.',
-      actors: ['Usuário'],
-      preConditions: [],
-      postConditions: [],
-      mainFlow: [
-        { stepNumber: 1, action: 'O ator inicia a funcionalidade.' },
-        { stepNumber: 2, action: 'O sistema solicita as informações.' },
-        { stepNumber: 3, action: 'O ator fornece os dados e confirma.' },
-        { stepNumber: 4, action: 'O sistema valida e salva o registro.' }
-      ],
-      alternativeFlows: [],
-      linkedRequirementIds: []
-    };
-    updateUseCases([...useCases, newUC]);
-    setSelectedUseCaseId(newId);
+  const handleCreateUseCases = (names: string[]) => {
+    const added = newUseCases(names, useCases, activeProject.lastUseCaseNumber);
+    updateUseCases([...useCases, ...added]);
+    setSelectedUseCaseId(added[0].id);
   };
 
   const handleDeleteUseCase = (index: number, name: string) => {
@@ -350,15 +333,19 @@ export const UseCasesView: React.FC = () => {
             <span>Gerar Casos de Uso por Requisitos</span>
           </button>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '0.2rem' }}>
-            <span style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
-              Casos de Uso ({useCases.length})
-            </span>
-            <button className="btn btn-primary btn-sm" onClick={handleCreateUseCase}>
-              <Plus size={14} />
-              <span>Novo DCU</span>
-            </button>
-          </div>
+          <span style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-secondary)', marginTop: '0.2rem' }}>
+            Casos de Uso ({useCases.length})
+          </span>
+          <AddNamesForm
+            button="Novo DCU"
+            placeholder="Um, ou vários com vírgula"
+            label="Novos casos de uso"
+            existing={useCases.map(({ name }) => name)}
+            onAdd={handleCreateUseCases}
+            onAddBlank={() => handleCreateUseCases(['Novo Caso de Uso'])}
+            inputStyle={{ padding: '0.3rem 0.5rem', fontSize: '0.8rem' }}
+            buttonStyle={{ padding: '0.3rem 0.6rem' }}
+          />
         </div>
 
         <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>

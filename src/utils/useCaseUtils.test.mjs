@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { changeById } from './arrayUtils.ts';
-import { changeConditions, renumberUseCase, secondaryActorsOf, withActors, withPrimaryActor } from './useCaseUtils.ts';
+import { changeConditions, newUseCases, renumberUseCase, secondaryActorsOf, withActors, withPrimaryActor } from './useCaseUtils.ts';
 
 const list = [{ id: 'DCU01', code: 'UC01', name: 'a' }, { id: 'DCU03', code: 'UC03', name: 'b' }, { id: 'DCU03', code: 'UC03', name: 'c' }];
 
@@ -58,4 +58,12 @@ test('the actor chosen as primary leaves the secondary ones', () => {
   const changed = withPrimaryActor(uc, 'Diretor');
   assert.deepEqual([changed.primaryActor, changed.secondaryActor, changed.actors], ['Diretor', 'Aluno', ['Diretor', 'Aluno']]);
   assert.equal(withPrimaryActor(uc, 'Reitor').secondaryActor, 'Aluno, Diretor');
+});
+
+test('use cases created together take the next numbers, in the order of the names, and never one already used', () => {
+  assert.deepEqual(newUseCases(['Agendar', 'Cancelar'], list).map(uc => [uc.id, uc.code, uc.name]), [['DCU04', 'UC04', 'Agendar'], ['DCU05', 'UC05', 'Cancelar']]);
+  assert.deepEqual(newUseCases(['Agendar', 'Cancelar'], list, 9).map(uc => uc.code), ['UC10', 'UC11']);
+  const [first, second] = newUseCases(['a', 'b'], []);
+  assert.equal(first.code, 'UC01');
+  assert.notEqual(first.mainFlow, second.mainFlow);
 });

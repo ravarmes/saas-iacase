@@ -298,11 +298,30 @@ campo com o botão é sempre o `AddNamesForm` (`src/components/common/`). O bot�
   de um grupo no passo 3 (`NameForm`) é um só.
 - Separam a vírgula, o ponto e vírgula e a quebra de linha. O "e" não separa ("Entrada e Saída"), nem a vírgula entre parênteses ou num tipo
   ("Endereço (rua, número)", `Map<String, int>`).
-- O que a lista já tem não é criado de novo, e o campo avisa. Onde o nome pode repetir, não se passa `existing`: termo do glossário (um por
-  contexto) e campo de relatório (filtro e coluna).
+- O que a lista já tem não é criado de novo, e o campo avisa. Onde o nome pode repetir, não se passa `existing`: termo do glossário e classe do
+  diagrama de classes (um por contexto) e campo de relatório (filtro e coluna).
+- Nos diagramas (classe, ator e caso de uso) e no *Novo DCU*, o botão com o campo vazio faz o de sempre: cria um, com o nome pronto para ser trocado.
+  Com nomes digitados, o primeiro criado fica selecionado, e o cursor continua no campo.
 - **Conceito antigo com a lista inteira no nome** se separa ao ser editado e salvo (`renameOrSplit`): o primeiro nome fica com o `id`. Nada é separado
   sozinho ao abrir o projeto.
 - Atributo e método aceitam a forma do diagrama: `nascimento: Date`, `emprestar(hoje: Date): void` (`attributeFrom` e `methodFrom`, em `classModel.ts`).
+
+## 📋 Regras de Negócio: Colar Tabela no Dicionário de Campos
+
+O dicionário de um conceito ou relatório entra de uma vez por uma tabela: a resposta de uma IA, células de uma planilha ou um pedaço de
+`docs/requisitos/requisitos.md`. As regras vivem em `src/utils/fieldTable.ts` (puro, com testes), a janela é o `FieldTableDialog`, e o pedido que o
+aluno copia para a IA sai de `src/utils/fieldTablePrompt.ts`, com o que o projeto já diz do conceito. O IACASE não chama IA nenhuma.
+
+- **Os doze tipos moram em `FIELD_TYPES`**, e em nenhum outro lugar. `standard` é o controle de formulário do HTML (e `combobox`, do WAI-ARIA), que a
+  tabela escreve; `label` é o nome da tela, que o guia da atividade 03 cita; `type` é o código do JSON, contrato com o esqueleto, e nunca muda.
+- **A leitura aceita mais do que a escrita** (`typeOf`): o nome padrão, o da tela, o código, as palavras do `requisitos.md` e as comuns de banco e de
+  linguagem. Tipo desconhecido não trava: o campo fica como texto, ou como estava, e a janela avisa.
+- **A tabela diz menos que o projeto.** O que ela não traz fica como estava, com o mesmo `id`, e célula vazia não apaga opção nem observação. A tabela
+  de hoje colada de volta não muda nada (`applyFieldTable` devolve o **mesmo objeto**). Atributo novo do campo entra nessa regra, com teste de ida e volta.
+- **Campo que não está na tabela não sai calado:** ele aparece como "fica" ou "sai", e quem decide é o aluno. Só o "Campo 1" que ninguém nomeou vem
+  marcado para sair.
+- Nada muda antes de "Criar" ou "Aplicar". A prévia é a mesma conta que grava (`planFieldTable`).
+- A observação (`description`) aparece embaixo do nome do campo quando existe, e vai para o `requisitos.md`.
 
 ## 🧩 Regras de Negócio: Diagrama de Objetos
 

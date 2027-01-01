@@ -27,6 +27,7 @@ import {
   Edit3,
   Layers,
   FileImage,
+  ClipboardPaste,
   FolderTree,
   Table,
   Code,
@@ -37,6 +38,7 @@ import {
 import { AddNamesForm } from '../common/AddNamesForm';
 import { BufferedTextArea, BufferedTextInput } from '../common/BufferedTextInput';
 import { ClassPlanDialog } from '../common/ClassPlanDialog';
+import { FieldTableDialog } from '../common/FieldTableDialog';
 import { IssueList } from '../common/IssueList';
 import { LinkPicker } from '../common/LinkPicker';
 import { QuickRule, type RuleText } from '../common/RuleFields';
@@ -56,6 +58,7 @@ import {
   saveSupplementary,
   type LinkChange
 } from '../../utils/businessRules';
+import { FIELD_TYPES } from '../../utils/fieldTable';
 import { splitNames } from '../../utils/nameList';
 import {
   addConceptFields,
@@ -147,6 +150,8 @@ const batchButtonLabel = (categoryName: string): string =>
 export const RequirementsView: React.FC = () => {
   const { activeProject, updateRequirementsDoc } = useProject();
 
+  // Dictionary that is receiving a pasted table
+  const [pastingFields, setPastingFields] = useState<{ categoryId: string; groupKey: string } | null>(null);
   if (!activeProject) return null;
 
   const doc = activeProject.requirementsDoc;
@@ -1078,6 +1083,14 @@ ${fieldsHTML}
                                         <span>Levar para o Diagrama de Classes</span>
                                       </button>
                                     )}
+                                    <button
+                                      className="btn btn-outline btn-sm"
+                                      onClick={() => setPastingFields({ categoryId: category.id, groupKey })}
+                                      title="Trazer todos os campos de uma vez, da resposta de uma IA ou de uma planilha"
+                                    >
+                                      <ClipboardPaste size={13} />
+                                      <span>Colar tabela</span>
+                                    </button>
                                     {/* In a report the same name may be a filter and a column, so a repeated one is accepted */}
                                     <AddNamesForm
                                       button="Adicionar Campo"
@@ -1094,8 +1107,8 @@ ${fieldsHTML}
                                 {conceptFields.length === 0 ? (
                                   <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                                     {isReportCat
-                                      ? 'Nenhum campo ou especificação definida para este relatório. Clique em "+ Adicionar Campo" ou no botão de exemplo para especificar os Filtros, Colunas e Totalizações.'
-                                      : 'Nenhum campo definido para este conceito. Clique em "+ Adicionar Campo" para especificar a estrutura de dados.'}
+                                      ? 'Nenhum campo ou especificação definida para este relatório. Clique em "Colar tabela" para trazer todos de uma vez, com ou sem a ajuda de uma IA, ou em "+ Adicionar Campo" para especificar os Filtros, Colunas e Totalizações um a um.'
+                                      : 'Nenhum campo definido para este conceito. Clique em "Colar tabela" para trazer todos de uma vez, com ou sem a ajuda de uma IA, ou em "+ Adicionar Campo" para criar um a um.'}
                                   </p>
                                 ) : (
                                   <div style={{ overflowX: 'auto' }}>
@@ -1106,7 +1119,7 @@ ${fieldsHTML}
                                           {isReportCat && (
                                             <th style={{ padding: '0.4rem 0.5rem', width: '200px' }}>Função no Relatório</th>
                                           )}
-                                          <th style={{ padding: '0.4rem 0.5rem', width: '140px' }}>Tipo de Dado</th>
+                                          <th style={{ padding: '0.4rem 0.5rem', width: '270px' }}>Tipo de Dado</th>
                                           {!isReportCat && (
                                             <>
                                               <th style={{ padding: '0.4rem 0.5rem', width: '110px', textAlign: 'center' }}>Obrigatório?</th>
@@ -1129,6 +1142,21 @@ ${fieldsHTML}
                                                 value={f.name}
                                                 onCommit={name => handleUpdateConceptField(category.id, groupKey, f.id, { name })}
                                               />
+                                              {/* It goes to the requirements of the repository. Emptied, the line leaves only when the person leaves it */}
+                                              {f.description !== undefined && (
+                                                <BufferedTextInput
+                                                  type="text"
+                                                  className="form-input"
+                                                  aria-label={`Observação de ${f.name}`}
+                                                  placeholder="Observação"
+                                                  style={{ padding: '0.15rem 0.5rem', fontSize: '0.75rem', marginTop: '0.25rem', color: 'var(--text-muted)' }}
+                                                  value={f.description}
+                                                  onCommit={description => handleUpdateConceptField(category.id, groupKey, f.id, { description })}
+                                                  onBlur={e => {
+                                                    if (!e.target.value.trim()) handleUpdateConceptField(category.id, groupKey, f.id, { description: undefined });
+                                                  }}
+                                                />
+                                              )}
                                             </td>
 
                                             {isReportCat && (
@@ -1153,18 +1181,9 @@ ${fieldsHTML}
                                                 value={f.type}
                                                 onChange={e => handleUpdateConceptField(category.id, groupKey, f.id, { type: e.target.value as any })}
                                               >
-                                                <option value="text">Texto</option>
-                                                <option value="number">Número</option>
-                                                <option value="date">Data</option>
-                                                <option value="datetime">Data e hora</option>
-                                                <option value="select">Seleção Dropdown</option>
-                                                <option value="select-filter">🔍 Seleção Dropdown (Filtro)</option>
-                                                <option value="multi-select">➕ Seleção Múltipla (com List View/+)</option>
-                                                <option value="multi-select-detail">➕ Seleção Múltipla + Texto Adicional</option>
-                                                <option value="boolean">Caixa Seleção (Sim/Não)</option>
-                                                <option value="textarea">Texto Longo</option>
-                                                <option value="email">E-mail</option>
-                                                <option value="image">📷 Imagem / Foto</option>
+                                                {FIELD_TYPES.map(({ type, label, standard }) => (
+                                                  <option key={type} value={type}>{`${label} · ${standard}`}</option>
+                                                ))}
                                               </select>
                                             </td>
 
@@ -1457,6 +1476,8 @@ ${fieldsHTML}
       {classPlanConcept !== null && (
         <ClassPlanDialog project={activeProject} concept={classPlanConcept} onClose={() => setClassPlanConcept(null)} />
       )}
+
+      {pastingFields && <FieldTableDialog project={activeProject} {...pastingFields} onClose={() => setPastingFields(null)} />}
 
       {/* --- MODAL 1: BATCH CRUD CONCEPT GENERATOR --- */}
       {showBatchModal && (

@@ -17,6 +17,7 @@ import {
   unregisteredContexts
 } from '../../utils/domainModel';
 import { isReportCategory } from '../../utils/requirementsUtils';
+import { AddNamesForm } from '../common/AddNamesForm';
 import { BufferedTextArea } from '../common/BufferedTextInput';
 import { ContextPicker } from '../common/ContextPicker';
 import { IssueList } from '../common/IssueList';
@@ -26,7 +27,8 @@ import { cardIntro, cardItem, cardTitle, fieldGrid } from './cardStyles';
 const list: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '0.85rem' };
 const summary: React.CSSProperties = { cursor: 'pointer', fontWeight: 700, fontSize: '0.95rem' };
 
-const AddForm: React.FC<{ placeholder: string; button: string; onAdd: (name: string) => void }> = ({ placeholder, button, onAdd }) => {
+/** The one name of a group. Lists of names go through `AddNamesForm`. */
+const NameForm: React.FC<{ placeholder: string; button: string; onAdd: (name: string) => void }> = ({ placeholder, button, onAdd }) => {
   const [name, setName] = useState('');
   return (
     <form
@@ -226,7 +228,7 @@ export const NameStep: React.FC<{ project: Project }> = ({ project }) => {
             ) : (
               <div key={cluster.groupIds[0]} style={{ ...cardItem, borderLeft: '8px solid var(--border-color)' }}>
                 <ConceptChips concepts={conceptsIn(cluster)} />
-                <AddForm placeholder={`Nome do contexto de ${groupTitle(project, cluster.conceptIds)}`} button="Dar nome" onAdd={name => handleNameCluster(cluster, name)} />
+                <NameForm placeholder={`Nome do contexto de ${groupTitle(project, cluster.conceptIds)}`} button="Dar nome" onAdd={name => handleNameCluster(cluster, name)} />
               </div>
             )
           )}
@@ -241,7 +243,14 @@ export const NameStep: React.FC<{ project: Project }> = ({ project }) => {
           acrescente aqui. Login e histórico do que mudou já vêm prontos no projeto e não são contextos.
         </p>
         <div style={list}>{withoutConcepts.map(context => renderContext(context, []))}</div>
-        <AddForm placeholder="Nome do contexto" button="Adicionar contexto" onAdd={name => updateDomainModel(current => addContext(current, name, project))} />
+        <AddNamesForm
+          button="Adicionar contexto"
+          placeholder="Um contexto, ou vários separados por vírgula"
+          label="Novo contexto"
+          existing={model.contexts.map(({ name }) => name)}
+          onAdd={names => updateDomainModel(current => names.reduce((all, name) => addContext(all, name, project), current))}
+          style={{ maxWidth: '520px' }}
+        />
       </div>
 
       {model.contexts.length > 0 && (looseClasses.length > 0 || reports.length > 0) && (
@@ -334,10 +343,16 @@ export const NameStep: React.FC<{ project: Project }> = ({ project }) => {
             ))}
           </div>
         )}
-        <AddForm
-          placeholder="Nome do subdomínio"
+        <AddNamesForm
           button="Adicionar subdomínio"
-          onAdd={name => updateDomainModel(current => ({ ...current, subdomains: [...current.subdomains, { id: newId('sub'), name }] }))}
+          placeholder="Um subdomínio, ou vários separados por vírgula"
+          label="Novo subdomínio"
+          existing={model.subdomains.map(({ name }) => name)}
+          onAdd={names => {
+            const added = names.map(name => ({ id: newId('sub'), name }));
+            updateDomainModel(current => ({ ...current, subdomains: [...current.subdomains, ...added] }));
+          }}
+          style={{ maxWidth: '520px' }}
         />
       </details>
     </>

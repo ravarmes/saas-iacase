@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { changeConceptField, placeInConceptGroup, reportTotal, saveRequirement } from './requirementsUtils.ts';
+import { addConceptFields, changeConceptField, placeInConceptGroup, reportTotal, saveRequirement } from './requirementsUtils.ts';
 
 const doc = {
   generalVision: 'Visão',
@@ -65,4 +65,21 @@ test('a report total shows what the student wrote, and the sample only while it 
   assert.equal(reportTotal({ options: ' 9 ' }), '9');
   assert.equal(reportTotal({ options: '  ' }), 'R$ 1.500,00');
   assert.equal(reportTotal({}), 'R$ 1.500,00');
+});
+
+test('one field for each name, after the ones the concept has', () => {
+  const changed = addConceptFields(doc, 'c1', 'Obra', ['ISBN', 'Ano']);
+  const fields = changed.functionalCategories[0].conceptFields.Obra;
+  assert.deepEqual(fields.map(f => f.name), ['Título', 'Autor', 'ISBN', 'Ano']);
+  assert.equal(new Set(fields.map(f => f.id)).size, 4);
+  assert.equal(fields[2].reportUsage, undefined);
+  assert.equal(changed.functionalCategories[1], doc.functionalCategories[1]);
+});
+
+test('without a name the field is born numbered, and in a report it is a column', () => {
+  assert.equal(addConceptFields(doc, 'c1', 'Obra').functionalCategories[0].conceptFields.Obra[2].name, 'Campo 3');
+  const report = { ...doc, functionalCategories: [{ id: 'c3', name: 'Relatórios', requirements: [] }] };
+  const [field] = addConceptFields(report, 'c3', 'r1', ['Aluno']).functionalCategories[0].conceptFields.r1;
+  assert.deepEqual([field.name, field.reportUsage, field.options], ['Aluno', 'column', '#Item 1, #Item 2, #Item 3']);
+  assert.equal(addConceptFields(doc, 'c9', 'Obra', ['ISBN']), doc);
 });

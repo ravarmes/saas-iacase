@@ -8,6 +8,8 @@ import { citationsOf, toggleRule } from '../../utils/businessRules';
 import { EMPTY_DOMAIN_MODEL, isFinalState, newId, removeState, situationsToBring, stateIssues, stateName } from '../../utils/domainModel';
 import { changesBetween } from '../../utils/mermaid/mermaidText';
 import { applyStateText, readStateText, START_ID, stateDrawing, stateItems } from '../../utils/mermaid/stateText';
+import { splitNames } from '../../utils/nameList';
+import { AddNamesForm } from '../common/AddNamesForm';
 import { BufferedTextInput } from '../common/BufferedTextInput';
 import { ContextPicker } from '../common/ContextPicker';
 import { IssueList } from '../common/IssueList';
@@ -23,8 +25,6 @@ export const StateMachinesTab: React.FC<{ project: Project }> = ({ project }) =>
   const { stateMachines, glossary } = project.domainModel || EMPTY_DOMAIN_MODEL;
   const [openedId, setOpenedId] = useState<string>();
   const [selectedId, setSelectedId] = useState<string>();
-  const [newEntity, setNewEntity] = useState('');
-  const [newState, setNewState] = useState('');
   /** While the two ends are clicked in the drawing. The start is one of the possible first ends. */
   const [linking, setLinking] = useState<{ sourceId?: string } | null>(null);
   const machine = stateMachines.find(({ id }) => id === openedId) ?? stateMachines[0];
@@ -45,18 +45,17 @@ export const StateMachinesTab: React.FC<{ project: Project }> = ({ project }) =>
       return transitions === current.transitions ? current : { ...current, transitions };
     });
 
-  const handleAddMachine = (e: React.FormEvent) => {
-    e.preventDefault();
-    const entity = newEntity.trim();
-    if (!entity) return;
+  const newMachine = (entity: string): StateMachine => {
     // It may be typed as the concept (Empréstimo) or as the class (Emprestimo)
     const isEntity = (name: string | undefined): boolean => name?.trim().toLowerCase() === entity.toLowerCase();
     const context =
       project.domainConcepts?.find(({ name }) => isEntity(name))?.context ?? glossary.find(({ term, codeName }) => isEntity(term) || isEntity(codeName))?.context;
-    const added: StateMachine = { id: newId('sm'), entity, context, states: [], transitions: [] };
-    updateDomainModel(current => ({ ...current, stateMachines: [...current.stateMachines, added] }));
-    setOpenedId(added.id);
-    setNewEntity('');
+    return { id: newId('sm'), entity, context, states: [], transitions: [] };
+  };
+  const handleAddMachines = (entities: string[]) => {
+    const added = entities.map(newMachine);
+    updateDomainModel(current => ({ ...current, stateMachines: [...current.stateMachines, ...added] }));
+    setOpenedId(added[0].id);
   };
 
   /** The first state is the one the entity is born in. */
@@ -70,17 +69,10 @@ export const StateMachinesTab: React.FC<{ project: Project }> = ({ project }) =>
     }));
     setSelectedId(added[0].id);
   };
-  const addState = (name: string) => addStates([name]);
   const written = machine ? situationsToBring(project, machine) : [];
-  const handleAddState = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newState.trim()) return;
-    addState(newState.trim());
-    setNewState('');
-  };
   const handleAskState = () => {
-    const name = (prompt('Nome da situação (ex.: emprestado):') || '').trim();
-    if (name) addState(name);
+    const names = splitNames(prompt('Nome da situação, ou várias separadas por vírgula (ex.: emprestado, devolvido):') || '');
+    if (names.length > 0) addStates(names);
   };
 
   const addTransition = (from: string | undefined, to: string) => {
@@ -122,16 +114,18 @@ export const StateMachinesTab: React.FC<{ project: Project }> = ({ project }) =>
               {entity}
             </button>
           ))}
-          <form onSubmit={handleAddMachine} style={{ display: 'flex', gap: '0.5rem' }}>
-            <input type="text" list="state-entities" className="form-input" placeholder="Entidade" aria-label="Entidade que muda de situação" value={newEntity} onChange={e => setNewEntity(e.target.value)} style={{ width: '200px' }} />
-            <datalist id="state-entities">
-              {(project.domainConcepts || []).map(({ id, name }) => <option key={id} value={name} />)}
-            </datalist>
-            <button type="submit" className="btn btn-primary btn-sm" disabled={!newEntity.trim()} style={{ whiteSpace: 'nowrap' }}>
-              <Plus size={14} />
-              <span>Adicionar entidade</span>
-            </button>
-          </form>
+          <AddNamesForm
+            button="Adicionar entidade"
+            placeholder="Ex.: Empréstimo, Reserva"
+            label="Entidade que muda de situação"
+            existing={stateMachines.map(({ entity }) => entity)}
+            onAdd={handleAddMachines}
+            list="state-entities"
+            inputStyle={{ width: '230px' }}
+          />
+          <datalist id="state-entities">
+            {(project.domainConcepts || []).map(({ id, name }) => <option key={id} value={name} />)}
+          </datalist>
         </div>
       </div>
 
@@ -207,13 +201,15 @@ export const StateMachinesTab: React.FC<{ project: Project }> = ({ project }) =>
                 </button>
               </span>
             ))}
-            <form onSubmit={handleAddState} style={{ display: 'flex', gap: '0.4rem' }}>
-              <input type="text" className="form-input" placeholder="Ex.: emprestado" aria-label="Nova situação" value={newState} onChange={e => setNewState(e.target.value)} style={{ width: '170px' }} />
-              <button type="submit" className="btn btn-primary btn-sm" disabled={!newState.trim()}>
-                <Plus size={14} />
-                <span>Situação</span>
-              </button>
-            </form>
+            <AddNamesForm
+              key={machine.id}
+              button="Situação"
+              placeholder="Ex.: emprestado, devolvido"
+              label="Nova situação"
+              existing={machine.states.map(({ name }) => name)}
+              onAdd={addStates}
+              inputStyle={{ width: '230px' }}
+            />
           </div>
 
           {machine.states.length > 0 && (

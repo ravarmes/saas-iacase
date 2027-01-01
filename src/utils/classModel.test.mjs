@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { applyClassPlan, areInSameAggregate, classLineStyle, findClassIssues, planClasses, planLines, reverseEdge, toReference, turnIntoReference } from './classModel.ts';
+import { applyClassPlan, areInSameAggregate, attributeFrom, classLineStyle, findClassIssues, methodFrom, planClasses, planLines, reverseEdge, toReference, turnIntoReference } from './classModel.ts';
 import { EMPTY_DOMAIN_MODEL } from './domainModel.ts';
 
 const attribute = (name, type = 'String') => ({ id: `a-${name}`, visibility: '-', name, type });
@@ -438,4 +438,21 @@ test('new classes go under the drawing, one block for each context, without over
   assert.ok(nodes[1].y >= 520 && nodes[1].y === nodes[2].y && nodes[3].y > nodes[1].y);
   assert.ok(nodes[2].x >= nodes[1].x + 160);
   assert.equal(new Set(nodes.map(({ id }) => id)).size, 4);
+});
+
+test('an attribute is typed with or without its type and its sign', () => {
+  const read = text => { const { visibility, name, type } = attributeFrom(text); return [visibility, name, type]; };
+  assert.deepEqual(read('nome'), ['-', 'nome', 'String']);
+  assert.deepEqual(read('+ nascimento: Date'), ['+', 'nascimento', 'Date']);
+  assert.deepEqual(read('data de saída'), ['-', 'data de saída', 'String']);
+  assert.deepEqual(read('preco:'), ['-', 'preco', 'String']);
+  assert.notEqual(attributeFrom('a').id, attributeFrom('a').id);
+});
+
+test('a method is typed with or without what it receives and returns', () => {
+  const read = text => { const { visibility, name, parameters, returnType } = methodFrom(text); return [visibility, name, parameters, returnType]; };
+  assert.deepEqual(read('emprestar'), ['+', 'emprestar', '', '']);
+  assert.deepEqual(read('-calcular(dias: int, taxa: double): double'), ['-', 'calcular', 'dias: int, taxa: double', 'double']);
+  assert.deepEqual(read('devolver() void'), ['+', 'devolver', '', 'void']);
+  assert.deepEqual(read('total: double'), ['+', 'total', '', 'double']);
 });

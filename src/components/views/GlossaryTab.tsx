@@ -1,10 +1,11 @@
 import React from 'react';
-import { Plus, Sparkles, Trash2 } from 'lucide-react';
+import { Sparkles, Trash2 } from 'lucide-react';
 import { useProject } from '../../context/ProjectContext';
 import type { GlossaryTerm, Project } from '../../types/project';
 import { changeById } from '../../utils/arrayUtils';
 import { EMPTY_DOMAIN_MODEL, glossaryIssues, newId, suggestCodeName, termsFromConcepts } from '../../utils/domainModel';
 import { forbiddenWordHints } from '../../utils/glossaryWords';
+import { AddNamesForm } from '../common/AddNamesForm';
 import { BufferedTextArea, BufferedTextInput } from '../common/BufferedTextInput';
 import { ContextPicker } from '../common/ContextPicker';
 import { IssueList } from '../common/IssueList';
@@ -21,6 +22,11 @@ export const GlossaryTab: React.FC<{ project: Project }> = ({ project }) => {
       const changed = changeById(current.glossary, id, term => ({ ...term, ...patch }));
       return changed === current.glossary ? current : { ...current, glossary: changed };
     });
+
+  const addTerms = (names: string[]) => {
+    const added = names.map((term): GlossaryTerm => ({ id: newId('term'), term }));
+    updateDomainModel(current => ({ ...current, glossary: [...current.glossary, ...added] }));
+  };
 
   return (
     <div className="card">
@@ -42,10 +48,15 @@ export const GlossaryTab: React.FC<{ project: Project }> = ({ project }) => {
               <span>Trazer dos Conceitos ({missing})</span>
             </button>
           )}
-          <button className="btn btn-primary btn-sm" onClick={() => updateDomainModel(current => ({ ...current, glossary: [...current.glossary, { id: newId('term'), term: '' }] }))}>
-            <Plus size={14} />
-            <span>Adicionar termo</span>
-          </button>
+          {/* The same word may be a term of two contexts, so a repeated one is accepted */}
+          <AddNamesForm
+            button="Adicionar termo"
+            placeholder="Ex.: Multa, renovação"
+            label="Novo termo"
+            onAdd={addTerms}
+            onAddBlank={() => addTerms([''])}
+            inputStyle={{ width: '230px' }}
+          />
         </div>
       </div>
       <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: '0.35rem 0 1rem', maxWidth: '85ch' }}>

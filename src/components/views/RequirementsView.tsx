@@ -34,6 +34,7 @@ import {
   Eye,
   Network
 } from 'lucide-react';
+import { AddNamesForm } from '../common/AddNamesForm';
 import { BufferedTextArea, BufferedTextInput } from '../common/BufferedTextInput';
 import { ClassPlanDialog } from '../common/ClassPlanDialog';
 import { IssueList } from '../common/IssueList';
@@ -55,7 +56,9 @@ import {
   saveSupplementary,
   type LinkChange
 } from '../../utils/businessRules';
+import { splitNames } from '../../utils/nameList';
 import {
+  addConceptFields,
   changeConceptField,
   createReportKey,
   groupRequirementsByConcept,
@@ -65,7 +68,6 @@ import {
   reportTotal,
   resolveClientDescription,
   resolveUserDescription,
-  SAMPLE_REPORT_VALUES,
   saveRequirement,
   UNNUMBERED
 } from '../../utils/requirementsUtils';
@@ -202,34 +204,8 @@ export const RequirementsView: React.FC = () => {
 
   // `groupKey` addresses the dictionary entry: the concept name for regular
   // subsubsections, the `reportKey` for reports that own their subsection.
-  const handleAddFieldToConcept = (catId: string, groupKey: string, defaultReportUsage?: 'filter' | 'column' | 'totalization') => {
-    if (!doc) return;
-    const currentCat = doc.functionalCategories.find(c => c.id === catId);
-    if (!currentCat) return;
-    const currentFields = currentCat.conceptFields?.[groupKey] || [];
-    const isReportCat = isReportCategory(currentCat.name);
-
-    const repUsage = defaultReportUsage || (isReportCat ? 'column' : undefined);
-
-    const newField: ConceptField = {
-      id: `fld_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`,
-      name: `Campo ${currentFields.length + 1}`,
-      type: 'text',
-      required: true,
-      readOnly: false,
-      reportUsage: repUsage,
-      options: repUsage && SAMPLE_REPORT_VALUES[repUsage]
-    };
-
-    const updatedCategories = doc.functionalCategories.map(cat => {
-      if (cat.id !== catId) return cat;
-      const conceptFieldsMap = { ...(cat.conceptFields || {}) };
-      conceptFieldsMap[groupKey] = [...currentFields, newField];
-      return { ...cat, conceptFields: conceptFieldsMap };
-    });
-
-    updateRequirementsDoc({ ...doc, functionalCategories: updatedCategories });
-  };
+  const handleAddFields = (catId: string, groupKey: string, names?: string[]) =>
+    updateRequirementsDoc(current => addConceptFields(current, catId, groupKey, names));
 
   const handleAddSampleReportFields = (catId: string, groupKey: string) => {
     if (!doc) return;
@@ -518,17 +494,15 @@ ${fieldsHTML}
 
   // Add Category (Subseção)
   const handleAddCategory = () => {
-    if (!newCategoryName.trim()) return;
-    const newCat: FunctionalRequirementCategory = {
-      id: `cat-${Date.now()}`,
-      name: newCategoryName.trim(),
+    const names = splitNames(newCategoryName);
+    if (names.length === 0) return;
+    const added = names.map((name, index): FunctionalRequirementCategory => ({
+      id: `cat-${Date.now()}-${index}`,
+      name,
       description: 'Subseção de requisitos funcionais',
       requirements: []
-    };
-    updateRequirementsDoc({
-      ...doc,
-      functionalCategories: [...doc.functionalCategories, newCat]
-    });
+    }));
+    updateRequirementsDoc(current => ({ ...current, functionalCategories: [...current.functionalCategories, ...added] }));
     setNewCategoryName('');
     setShowAddCategoryInput(false);
   };
@@ -581,9 +555,9 @@ ${fieldsHTML}
 
   // Batch Requirement Generation Handler
   const handleGenerateBatchCRUD = () => {
-    const concept = batchConceptName.trim();
-    if (!concept) {
-      alert('Informe o nome do conceito (ex.: Aluno, Obra, Empréstimo).');
+    const concepts = splitNames(batchConceptName);
+    if (concepts.length === 0) {
+      alert('Informe o nome do conceito, ou de vários separados por vírgula (ex.: Aluno, Obra).');
       return;
     }
 
@@ -595,7 +569,7 @@ ${fieldsHTML}
 
     // The screen prototype is not attached here: it comes from the concept's field
     // dictionary, through "Gerar Protótipo HTML".
-    const generatedReqs = newConceptRequirements(concept, operations, batchActor);
+    const generatedReqs = concepts.flatMap(concept => newConceptRequirements(concept, operations, batchActor));
 
     updateRequirementsDoc({
       ...doc,
@@ -838,8 +812,8 @@ ${fieldsHTML}
                 <input
                   type="text"
                   className="form-input"
-                  style={{ width: '200px', padding: '0.3rem 0.5rem' }}
-                  placeholder="Nome da subseção..."
+                  style={{ width: '290px', padding: '0.3rem 0.5rem' }}
+                  placeholder="Uma subseção, ou várias com vírgula"
                   value={newCategoryName}
                   onChange={e => setNewCategoryName(e.target.value)}
                 />
@@ -1104,10 +1078,16 @@ ${fieldsHTML}
                                         <span>Levar para o Diagrama de Classes</span>
                                       </button>
                                     )}
-                                    <button className="btn btn-primary btn-sm" onClick={() => handleAddFieldToConcept(category.id, groupKey)}>
-                                      <Plus size={13} />
-                                      <span>Adicionar Campo</span>
-                                    </button>
+                                    {/* In a report the same name may be a filter and a column, so a repeated one is accepted */}
+                                    <AddNamesForm
+                                      button="Adicionar Campo"
+                                      placeholder={isReportCat ? 'Ex.: Aluno, Período' : 'Ex.: Nome, CPF, E-mail'}
+                                      label={`Novos campos de ${conceptName}`}
+                                      existing={isReportCat ? undefined : conceptFields.map(field => field.name)}
+                                      onAdd={names => handleAddFields(category.id, groupKey, names)}
+                                      onAddBlank={() => handleAddFields(category.id, groupKey)}
+                                      inputStyle={{ width: '230px', padding: '0.3rem 0.6rem', fontSize: '0.8rem' }}
+                                    />
                                   </div>
                                 </div>
 
@@ -1514,7 +1494,7 @@ ${fieldsHTML}
                     value={batchConceptName}
                     onChange={e => setBatchConceptName(e.target.value)}
                   />
-                  <span style={{ fontSize: '0.725rem', color: 'var(--text-muted)' }}>Agrupará os requisitos na subsubseção</span>
+                  <span style={{ fontSize: '0.725rem', color: 'var(--text-muted)' }}>Um, ou vários separados por vírgula. Cada um vira uma subsubseção</span>
                 </div>
 
                 <div className="form-group">
@@ -1577,7 +1557,7 @@ ${fieldsHTML}
                         checked={batchVerbs.includes(verb)}
                         onChange={e => setBatchVerbs(e.target.checked ? [...batchVerbs, verb] : batchVerbs.filter(v => v !== verb))}
                       />
-                      <span><strong>{verb}</strong> (Ex: {verb} {batchConceptName || (batchKind === 'Processo' ? 'Empréstimo' : 'Aluno')})</span>
+                      <span><strong>{verb}</strong> (Ex: {verb} {splitNames(batchConceptName)[0] || (batchKind === 'Processo' ? 'Empréstimo' : 'Aluno')})</span>
                     </label>
                   ))}
                 </div>
@@ -1701,7 +1681,7 @@ ${fieldsHTML}
                       type="text"
                       className="form-input"
                       list="requirement-concepts-datalist"
-                      placeholder="Ex.: Aluno, Obra, Empréstimo"
+                      placeholder="Ex.: Aluno"
                       value={editingRF.req.subConcept || ''}
                       onChange={e => setEditingRF({ ...editingRF, req: { ...editingRF.req, subConcept: e.target.value } })}
                     />

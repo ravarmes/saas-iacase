@@ -28,6 +28,25 @@ const INPUT_TYPES: Partial<Record<ConceptField['type'], string>> = { number: 'nu
 /** What the prototype puts in the `type` of the input. The lists, the long text and the image are not inputs. */
 export const inputTypeOf = (type: ConceptField['type']): string => INPUT_TYPES[type] ?? 'text';
 
+/** Adds fields to a data dictionary, one for each name. Without names, a single one, to be named in its own line. */
+export const addConceptFields = (doc: RequirementsDocument, categoryId: string, groupKey: string, names: string[] = []): RequirementsDocument => {
+  const functionalCategories = changeById(doc.functionalCategories, categoryId, category => {
+    const fields = category.conceptFields?.[groupKey] || [];
+    const reportUsage = isReportCategory(category.name) ? 'column' : undefined;
+    const added = (names.length > 0 ? names : [`Campo ${fields.length + 1}`]).map((name): ConceptField => ({
+      id: `fld_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      name,
+      type: 'text',
+      required: true,
+      readOnly: false,
+      reportUsage,
+      options: reportUsage && SAMPLE_REPORT_VALUES[reportUsage]
+    }));
+    return { ...category, conceptFields: { ...category.conceptFields, [groupKey]: [...fields, ...added] } };
+  });
+  return functionalCategories === doc.functionalCategories ? doc : { ...doc, functionalCategories };
+};
+
 /** Changes one field of a data dictionary, or returns the SAME document when the field is not there (see `changeById`). */
 export const changeConceptField = (
   doc: RequirementsDocument,

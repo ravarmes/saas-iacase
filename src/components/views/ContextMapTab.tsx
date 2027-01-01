@@ -21,6 +21,8 @@ import {
 import { contextsInUse, mapHints } from '../../utils/contextSteps';
 import { applyMapText, mapDrawing, mapItems, readMapText } from '../../utils/mermaid/contextMapText';
 import { changesBetween } from '../../utils/mermaid/mermaidText';
+import { splitNames } from '../../utils/nameList';
+import { AddNamesForm } from '../common/AddNamesForm';
 import { BufferedTextArea, BufferedTextInput } from '../common/BufferedTextInput';
 import { IssueList } from '../common/IssueList';
 import { MermaidCanvas } from '../common/MermaidCanvas';
@@ -53,7 +55,6 @@ const Choice = <T extends string>({ label, value, options, onChange }: ChoicePro
 export const ContextMapTab: React.FC<{ project: Project }> = ({ project }) => {
   const { updateDomainModel } = useProject();
   const [selectedId, setSelectedId] = useState<string>();
-  const [newSystem, setNewSystem] = useState('');
   const [supplierId, setSupplierId] = useState('');
   const [consumerId, setConsumerId] = useState('');
   /** While the two ends are clicked in the drawing. The supplier comes first. */
@@ -105,12 +106,15 @@ export const ContextMapTab: React.FC<{ project: Project }> = ({ project }) => {
     </>
   );
 
-  const askName = (question: string): string => (prompt(question) || '').trim();
+  const askNames = (question: string): string[] => splitNames(prompt(question) || '');
   const handleAddContext = () => {
-    const name = askName('Nome do contexto:');
-    if (name) updateDomainModel(current => addContext(current, name, project));
+    const names = askNames('Nome do contexto, ou vários separados por vírgula:');
+    updateDomainModel(current => names.reduce((model, name) => addContext(model, name, project), current));
   };
-  const addSystem = (name: string) => updateDomainModel(current => ({ ...current, externalSystems: [...current.externalSystems, { id: newId('ext'), name }] }));
+  const addSystems = (names: string[]) => {
+    const added = names.map(name => ({ id: newId('ext'), name }));
+    updateDomainModel(current => ({ ...current, externalSystems: [...current.externalSystems, ...added] }));
+  };
   const handlePick = (id: string) => {
     if (![...model.contexts, ...model.externalSystems].some(box => box.id === linking?.sourceId)) setLinking({ sourceId: id });
     else if (linking?.sourceId && linking.sourceId !== id) {
@@ -156,8 +160,8 @@ export const ContextMapTab: React.FC<{ project: Project }> = ({ project }) => {
           <button
             className="btn btn-outline btn-sm"
             onClick={() => {
-              const name = askName('Nome do sistema de fora:');
-              if (name) addSystem(name);
+              const names = askNames('Nome do sistema de fora, ou vários separados por vírgula:');
+              if (names.length > 0) addSystems(names);
             }}
           >
             <Plus size={14} />
@@ -287,22 +291,14 @@ export const ContextMapTab: React.FC<{ project: Project }> = ({ project }) => {
             </div>
           ))}
         </div>
-        <form
-          onSubmit={e => {
-            e.preventDefault();
-            const name = newSystem.trim();
-            if (!name) return;
-            addSystem(name);
-            setNewSystem('');
-          }}
-          style={{ display: 'flex', gap: '0.5rem', maxWidth: '460px' }}
-        >
-          <input type="text" className="form-input" placeholder="Nome do sistema externo" aria-label="Nome do novo sistema externo" value={newSystem} onChange={e => setNewSystem(e.target.value)} />
-          <button type="submit" className="btn btn-primary btn-sm" disabled={!newSystem.trim()} style={{ whiteSpace: 'nowrap' }}>
-            <Plus size={14} />
-            <span>Adicionar sistema</span>
-          </button>
-        </form>
+        <AddNamesForm
+          button="Adicionar sistema"
+          placeholder="Um sistema, ou vários separados por vírgula"
+          label="Novo sistema externo"
+          existing={model.externalSystems.map(({ name }) => name)}
+          onAdd={addSystems}
+          style={{ maxWidth: '520px' }}
+        />
       </div>
     </>
   );

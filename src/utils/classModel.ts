@@ -1,4 +1,4 @@
-import type { ClassCategory, ConceptField, DiagramData, DiagramEdge, DiagramEdgeType, DiagramNode, DomainConcept, Project, UMLAttribute } from '../types/project';
+import type { ClassCategory, ConceptField, DiagramData, DiagramEdge, DiagramEdgeType, DiagramNode, DomainConcept, Project, UMLAttribute, UMLMethod } from '../types/project';
 import { listOf } from './businessRules.ts';
 import { getClassBoxLayout } from './classBoxLayout.ts';
 import { findMainAssociation } from './classDiagramGeometry.ts';
@@ -48,6 +48,18 @@ const wordsOfName = (name: string | undefined): string[] =>
     .toLowerCase()
     .split(/[^a-z0-9]+/)
     .filter(word => word && !LINKING_WORDS.has(word));
+
+/** "nascimento: Date", or only the name. The sign of the visibility may come first, as in the diagram. */
+export const attributeFrom = (text: string): UMLAttribute => {
+  const [, visibility, name, type] = /^([+\-#])?\s*([^:]+)(?::(.*))?$/.exec(text.trim()) ?? [undefined, undefined, text];
+  return { id: newId('att'), visibility: (visibility ?? '-') as UMLAttribute['visibility'], name: name.trim(), type: type?.trim() || 'String' };
+};
+
+/** "emprestar(hoje: Date): void", or only the name. */
+export const methodFrom = (text: string): UMLMethod => {
+  const [, visibility, name, parameters, returnType] = /^([+\-#])?\s*([^(:]+)(?:\((.*)\))?\s*:?\s*(.*)$/.exec(text.trim()) ?? [undefined, undefined, text];
+  return { id: newId('met'), visibility: (visibility ?? '+') as UMLMethod['visibility'], name: name.trim(), parameters: parameters?.trim() ?? '', returnType: returnType?.trim() ?? '' };
+};
 
 const isWithin = (words: string[], others: string[]): boolean => words.every(word => others.includes(word));
 const isSameName = (a: string[], b: string[]): boolean => a.length === b.length && isWithin(a, b);

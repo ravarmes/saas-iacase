@@ -36,6 +36,7 @@ import {
 } from '../../services/scheduleEngine';
 import type { ScheduledTask, ScheduleResult } from '../../services/scheduleEngine';
 import { listOf } from '../../utils/businessRules';
+import { splitNames } from '../../utils/nameList';
 import { documentationTasksOf, hoursOfEach, lastDocumentationTask, waitForDocuments } from '../../utils/documentationTasks';
 import { addPlannedTasks, linkTaskToRequirement, planTasks, requirementIdsOfTask } from '../../utils/requirementPlan';
 import { effortOf, unassignedNote } from '../../utils/taskAssignment';
@@ -383,7 +384,10 @@ export const ScheduleView: React.FC = () => {
 
   const handleSaveResource = (res: ProjectResource) => {
     const exists = resources.some(r => r.id === res.id);
-    updateResources(exists ? resources.map(r => (r.id === res.id ? res : r)) : [...resources, res]);
+    // Several people typed at once share the role and the rate
+    const names = splitNames(res.name);
+    const added = names.length > 1 ? names.map((name, index) => ({ ...res, id: `${res.id}-${index}`, name })) : [res];
+    updateResources(exists ? resources.map(r => (r.id === res.id ? res : r)) : [...resources, ...added]);
     setEditingResource(null);
   };
 
@@ -1761,7 +1765,9 @@ export const ScheduleView: React.FC = () => {
             <h3 style={{ fontSize: '1.2rem', fontWeight: 700, marginBottom: '1rem' }}>Editar Recurso da Equipe</h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
               <div className="form-group">
-                <label className="form-label">Nome Completo</label>
+                <label className="form-label">
+                  {resources.some(r => r.id === editingResource.id) ? 'Nome Completo' : 'Nome Completo (ou vários, separados por vírgula)'}
+                </label>
                 <input
                   type="text"
                   className="form-input"

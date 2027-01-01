@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { useProject } from '../../context/ProjectContext';
 import type { DomainConcept, DomainConceptCategory } from '../../types/project';
+import { newId } from '../../utils/domainModel';
+import { renameOrSplit } from '../../utils/nameList';
+import { AddNamesForm } from '../common/AddNamesForm';
 import { ContextTag } from '../common/ContextTag';
 import {
   Boxes,
-  Plus,
   Trash2,
   Database,
   Zap,
@@ -21,33 +23,15 @@ export const DomainConceptsView: React.FC = () => {
 
   const concepts: DomainConcept[] = activeProject.domainConcepts || [];
 
-  // Inputs for adding directly on screen
-  const [newCadastroName, setNewCadastroName] = useState('');
-  const [newProcessoName, setNewProcessoName] = useState('');
-
   // Inline editing state: conceptId -> editingName string
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingNameText, setEditingNameText] = useState('');
 
-  // Add concept directly inline
-  const handleAddConcept = (name: string, category: DomainConceptCategory) => {
-    const trimmed = name.trim();
-    if (!trimmed) return;
+  const newConcept = (name: string, category: DomainConceptCategory): DomainConcept => ({ id: newId('dc'), name, category, description: '' });
 
-    const newConcept: DomainConcept = {
-      id: `dc-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
-      name: trimmed,
-      category,
-      description: ''
-    };
-
-    updateDomainConcepts([...concepts, newConcept]);
-
-    if (category === 'Cadastro') {
-      setNewCadastroName('');
-    } else {
-      setNewProcessoName('');
-    }
+  const handleAddConcepts = (names: string[], category: DomainConceptCategory) => {
+    const added = names.map(name => newConcept(name, category));
+    updateDomainConcepts(current => [...(current || []), ...added]);
   };
 
   // Delete concept
@@ -61,14 +45,11 @@ export const DomainConceptsView: React.FC = () => {
     setEditingNameText(concept.name);
   };
 
-  // Save inline editing
+  // Save inline editing. A list typed in the name becomes one concept for each
   const handleSaveEdit = (id: string) => {
-    const trimmed = editingNameText.trim();
-    if (!trimmed) return;
+    if (!editingNameText.trim()) return;
 
-    updateDomainConcepts(
-      concepts.map(c => (c.id === id ? { ...c, name: trimmed } : c))
-    );
+    updateDomainConcepts(current => renameOrSplit(current || [], id, editingNameText, (name, { category }) => newConcept(name, category)));
     setEditingId(null);
     setEditingNameText('');
   };
@@ -133,31 +114,15 @@ export const DomainConceptsView: React.FC = () => {
           </div>
 
           {/* Direct Input Field */}
-          <form
-            onSubmit={e => {
-              e.preventDefault();
-              handleAddConcept(newCadastroName, 'Cadastro');
-            }}
-            style={{ display: 'flex', gap: '0.5rem' }}
-          >
-            <input
-              type="text"
-              className="form-input"
-              placeholder="Digite o nome do conceito"
-              value={newCadastroName}
-              onChange={e => setNewCadastroName(e.target.value)}
-              style={{ fontSize: '0.875rem' }}
-            />
-            <button
-              type="submit"
-              className="btn btn-primary btn-sm"
-              disabled={!newCadastroName.trim()}
-              style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', padding: '0.45rem 0.85rem', background: '#10b981', borderColor: '#10b981' }}
-            >
-              <Plus size={16} />
-              <span>Adicionar</span>
-            </button>
-          </form>
+          <AddNamesForm
+            button="Adicionar"
+            placeholder="Um conceito, ou vários separados por vírgula"
+            label="Conceitos de cadastro"
+            existing={concepts.map(concept => concept.name)}
+            onAdd={names => handleAddConcepts(names, 'Cadastro')}
+            inputStyle={{ fontSize: '0.875rem' }}
+            buttonStyle={{ padding: '0.45rem 0.85rem', background: '#10b981', borderColor: '#10b981' }}
+          />
 
           {/* List of Concepts */}
           {cadastroConcepts.length === 0 ? (
@@ -281,31 +246,15 @@ export const DomainConceptsView: React.FC = () => {
           </div>
 
           {/* Direct Input Field */}
-          <form
-            onSubmit={e => {
-              e.preventDefault();
-              handleAddConcept(newProcessoName, 'Processo');
-            }}
-            style={{ display: 'flex', gap: '0.5rem' }}
-          >
-            <input
-              type="text"
-              className="form-input"
-              placeholder="Digite o nome do conceito"
-              value={newProcessoName}
-              onChange={e => setNewProcessoName(e.target.value)}
-              style={{ fontSize: '0.875rem' }}
-            />
-            <button
-              type="submit"
-              className="btn btn-primary btn-sm"
-              disabled={!newProcessoName.trim()}
-              style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', padding: '0.45rem 0.85rem', background: '#f59e0b', borderColor: '#f59e0b' }}
-            >
-              <Plus size={16} />
-              <span>Adicionar</span>
-            </button>
-          </form>
+          <AddNamesForm
+            button="Adicionar"
+            placeholder="Um conceito, ou vários separados por vírgula"
+            label="Conceitos de processo"
+            existing={concepts.map(concept => concept.name)}
+            onAdd={names => handleAddConcepts(names, 'Processo')}
+            inputStyle={{ fontSize: '0.875rem' }}
+            buttonStyle={{ padding: '0.45rem 0.85rem', background: '#f59e0b', borderColor: '#f59e0b' }}
+          />
 
           {/* List of Concepts */}
           {processoConcepts.length === 0 ? (

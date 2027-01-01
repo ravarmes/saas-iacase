@@ -1,14 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { useProject } from '../../context/ProjectContext';
-import type { ClassCategory, DiagramNode, DiagramEdge, DiagramEdgeType, UMLAttribute, UMLMethod, UMLRoleVisibility } from '../../types/project';
+import type { ClassCategory, DiagramNode, DiagramEdge, DiagramEdgeType, UMLRoleVisibility } from '../../types/project';
 import { exportClassDiagramToPNG } from '../../services/exportService';
 import { generateObjectDiagram, getSlotKey, pinSlotKeys, reverseLinksOf } from '../../utils/objectDiagram';
 import { CLASS_FILL_PRESETS, normalizeClassFill } from '../../utils/classColors';
 import {
   areInSameAggregate,
+  attributeFrom,
   CLASS_CATEGORIES,
   findClassIssues,
   hasAssociationClass,
+  methodFrom,
   toReference,
   turnIntoReference,
   withReferenceId
@@ -16,6 +18,7 @@ import {
 import { colorOfContext, newId } from '../../utils/domainModel';
 import { applyClassText, classDrawing, classItems, freePlace, paintedClasses, readClassText, turnedLines } from '../../utils/mermaid/classText';
 import { changesBetween } from '../../utils/mermaid/mermaidText';
+import { AddNamesForm } from '../common/AddNamesForm';
 import { BufferedTextInput } from '../common/BufferedTextInput';
 import { ClassPlanDialog } from '../common/ClassPlanDialog';
 import { ContextFilter } from '../common/ContextFilter';
@@ -52,6 +55,9 @@ const EXPANDED_EDITOR_STYLE: React.CSSProperties = {
   padding: '0.75rem',
   background: 'var(--bg-primary)'
 };
+
+const memberInput: React.CSSProperties = { padding: '0.2rem 0.4rem', fontSize: '0.8rem' };
+const memberButton: React.CSSProperties = { padding: '0.15rem 0.5rem' };
 
 /**
  * The object diagram is a secondary view: it has no sidebar entry and is opened
@@ -298,6 +304,8 @@ const ClassDiagramEditor: React.FC<ClassDiagramEditorProps> = ({ part, onOpenObj
   const classIssues = findClassIssues({ classDiagram: diagram, domainModel: activeProject.domainModel });
   const handleChangeSelectedNode = (patch: Partial<DiagramNode>) =>
     handleUpdateNodes(nodes.map(n => (n.id === selectedNodeId ? { ...n, ...patch } : n)));
+  const addAttributes = (texts: string[]) => handleChangeSelectedNode({ attributes: [...(selectedNode?.attributes || []), ...texts.map(attributeFrom)] });
+  const addMethods = (texts: string[]) => handleChangeSelectedNode({ methods: [...(selectedNode?.methods || []), ...texts.map(methodFrom)] });
   const selectedEdge = edges.find(e => e.id === selectedEdgeId);
   const isAssociationEdge = selectedEdge?.type === 'association' || selectedEdge?.type === 'reference';
   // What the panel says about the line. Undefined in a diagram without aggregates and across a border, where no line fits.
@@ -727,21 +735,18 @@ const ClassDiagramEditor: React.FC<ClassDiagramEditorProps> = ({ part, onOpenObj
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
                   <label className="form-label">Atributos ({selectedNode.attributes?.length || 0})</label>
-                  <button
-                    className="btn btn-secondary btn-sm"
-                    style={{ padding: '0.15rem 0.4rem' }}
-                    onClick={() => {
-                      const newAtts: UMLAttribute[] = [
-                        ...(selectedNode.attributes || []),
-                        { id: `att-${Date.now()}`, visibility: '-', name: 'novoAtributo', type: 'String' }
-                      ];
-                      const updated = nodes.map(n => (n.id === selectedNode.id ? { ...n, attributes: newAtts } : n));
-                      handleUpdateNodes(updated);
-                    }}
-                  >
-                    + Atributo
-                  </button>
                 </div>
+                <AddNamesForm
+                  key={`${selectedNode.id}-attributes`}
+                  button="Atributo"
+                  placeholder="Ex.: nome, nascimento: Date"
+                  label="Novos atributos"
+                  onAdd={addAttributes}
+                  onAddBlank={() => addAttributes(['novoAtributo'])}
+                  style={{ marginBottom: '0.5rem' }}
+                  inputStyle={memberInput}
+                  buttonStyle={memberButton}
+                />
 
                 <ReorderableList
                   items={selectedNode.attributes || []}
@@ -814,21 +819,18 @@ const ClassDiagramEditor: React.FC<ClassDiagramEditorProps> = ({ part, onOpenObj
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
                   <label className="form-label">Métodos ({(selectedNode.methods || []).length})</label>
-                  <button
-                    className="btn btn-secondary btn-sm"
-                    style={{ padding: '0.15rem 0.4rem' }}
-                    onClick={() => {
-                      const newMets: UMLMethod[] = [
-                        ...(selectedNode.methods || []),
-                        { id: `met-${Date.now()}`, visibility: '+', name: 'novoMetodo', parameters: '', returnType: '' }
-                      ];
-                      const updated = nodes.map(n => (n.id === selectedNode.id ? { ...n, methods: newMets } : n));
-                      handleUpdateNodes(updated);
-                    }}
-                  >
-                    + Método
-                  </button>
                 </div>
+                <AddNamesForm
+                  key={`${selectedNode.id}-methods`}
+                  button="Método"
+                  placeholder="Ex.: emprestar, devolver"
+                  label="Novos métodos"
+                  onAdd={addMethods}
+                  onAddBlank={() => addMethods(['novoMetodo'])}
+                  style={{ marginBottom: '0.5rem' }}
+                  inputStyle={memberInput}
+                  buttonStyle={memberButton}
+                />
 
                 <ReorderableList
                   items={selectedNode.methods || []}

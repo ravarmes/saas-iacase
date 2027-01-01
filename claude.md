@@ -289,6 +289,21 @@ O agendamento vive em `src/services/scheduleEngine.ts` — um módulo **puro** q
 - **Requisito com `postponed`** (*Fica para depois*) está fora desta entrega: os planos de tarefa e de caso de uso não o oferecem, e ele continua no documento, com a marca. O comando `npm run atividade` do esqueleto lê o mesmo campo.
 - Tarefas legadas (só com `dependencies: string[]`) são migradas por `normalizeScheduleTasks`, chamado no carregamento em `ProjectContext`.
 
+## ✍️ Regras de Negócio: Vários Nomes de Uma Vez
+
+Onde se cadastra por nome, "Cliente, Veículo, Peça" cria três itens. A separação vive em `src/utils/nameList.ts` (módulo puro, com testes), e o
+campo com o botão é sempre o `AddNamesForm` (`src/components/common/`). O botão diz quantos vai criar antes do clique: "Adicionar (7)".
+
+- **Só nome passa por ali.** Regra, pergunta, passo, tarefa, requisito e relatório são frases, com vírgulas próprias, e nunca são separados. O nome
+  de um grupo no passo 3 (`NameForm`) é um só.
+- Separam a vírgula, o ponto e vírgula e a quebra de linha. O "e" não separa ("Entrada e Saída"), nem a vírgula entre parênteses ou num tipo
+  ("Endereço (rua, número)", `Map<String, int>`).
+- O que a lista já tem não é criado de novo, e o campo avisa. Onde o nome pode repetir, não se passa `existing`: termo do glossário (um por
+  contexto) e campo de relatório (filtro e coluna).
+- **Conceito antigo com a lista inteira no nome** se separa ao ser editado e salvo (`renameOrSplit`): o primeiro nome fica com o `id`. Nada é separado
+  sozinho ao abrir o projeto.
+- Atributo e método aceitam a forma do diagrama: `nascimento: Date`, `emprestar(hoje: Date): void` (`attributeFrom` e `methodFrom`, em `classModel.ts`).
+
 ## 🧩 Regras de Negócio: Diagrama de Objetos
 
 Funcionalidade secundária: não tem entrada na barra lateral. Abre pelo botão "Diagrama de Objetos" do Diagrama de Classes, e `ClassDiagramView` alterna entre o editor de classes e `ObjectDiagramView`. As regras vivem em `src/utils/objectDiagram.ts` (módulo puro), usado pela tela e pelo export PNG.

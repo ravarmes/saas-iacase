@@ -249,6 +249,12 @@ h1, h2, h3, h4, .font-heading {
   white-space: nowrap;
 }
 
+/* Without this, a button that does nothing looks ready to be pressed */
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .btn-primary {
   background: var(--accent-primary);
   color: #ffffff;

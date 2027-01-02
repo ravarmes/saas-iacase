@@ -44,10 +44,10 @@ const library = (extra = {}) => ({
         id: 'b',
         name: 'Processos de Negócio',
         requirements: [
-          req('Emprestar exemplar', 'Empréstimo', ['RN-01', 'RN-02'], 'Bibliotecária, Aluno'),
+          req('Incluir Empréstimo', 'Empréstimo', ['RN-01', 'RN-02'], 'Bibliotecária, Aluno'),
           req('Quitar multa', 'Multa', ['RN-01']),
-          req('Catalogar obra', 'Catalogação de obras', [], 'Catalogadora'),
-          req('Abrir pedido', 'Compra', ['RN-09']),
+          req('Incluir Obra', 'Catalogação de obras', [], 'Catalogadora'),
+          req('Incluir Pedido', 'Compra', ['RN-09']),
           req('Enviar pedido', 'Compra', ['RN-09'])
         ]
       },
@@ -297,7 +297,7 @@ test('joining by mistake and separating again gives each side its name back', ()
 test('the use case follows the concept of its requirement, unless it was put somewhere else by hand', () => {
   const useCases = [
     { id: 'DCU01', name: 'Quitar multa', linkedRequirementIds: ['Quitar multa'] },
-    { id: 'DCU02', name: 'Emprestar', linkedRequirementIds: ['Emprestar exemplar'], context: 'Balcão' }
+    { id: 'DCU02', name: 'Emprestar', linkedRequirementIds: ['Incluir Empréstimo'], context: 'Balcão' }
   ];
   const project = startPlan(library({ useCases }));
   const named = nameCluster(project, idOf(project, 'Multa'), 'Financeiro');

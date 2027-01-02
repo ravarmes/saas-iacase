@@ -62,7 +62,7 @@ export const GlossaryTab: React.FC<{ project: Project }> = ({ project }) => {
       <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', margin: '0.35rem 0 1rem', maxWidth: '85ch' }}>
         As palavras que a equipe, o cliente, os documentos e o código usam do mesmo jeito. Num contexto, cada palavra tem um
         significado só. Além dos conceitos, registre as palavras das conversas e as <strong>operações</strong> de nome fácil de confundir. O nome no código não
-        leva acento: <code>Emprestimo</code> para o que é, <code>emprestarExemplar</code> para o que se faz.
+        leva acento: <code>Emprestimo</code> para o que é, <code>incluirEmprestimo</code> para o que se faz.
       </p>
 
       {glossary.length === 0 ? (

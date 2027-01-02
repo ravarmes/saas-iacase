@@ -42,8 +42,8 @@ test('saving a requirement lands on the one that was opened, even if a colleague
   // RF01 was deleted: "Emprestar" is RF01 now, and the RF02 of now is another requirement
   const now = [{ ...lend, id: 'RF01', businessRuleIds: ['RN-01', 'RN-02'] }, { ...giveBack, id: 'RF02' }];
   const opened = { ...lend, businessRuleIds: ['RN-01'] };
-  const [changed, other] = saved(now, opened, { ...opened, name: 'Emprestar exemplar', businessRuleIds: ['RN-03'] });
-  assert.deepEqual(changed, { ...lend, id: 'RF01', name: 'Emprestar exemplar', businessRuleIds: ['RN-02', 'RN-03'] });
+  const [changed, other] = saved(now, opened, { ...opened, name: 'Incluir Empréstimo', businessRuleIds: ['RN-03'] });
+  assert.deepEqual(changed, { ...lend, id: 'RF01', name: 'Incluir Empréstimo', businessRuleIds: ['RN-02', 'RN-03'] });
   assert.equal(other, now[1]);
 
   assert.equal(saved([giveBack], lend, { ...lend, purpose: 'novo' }), undefined);

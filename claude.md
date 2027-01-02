@@ -38,7 +38,8 @@ As regras de leitura do documento vivem em `src/utils/requirementsUtils.ts`. `Re
 **Incluir, Alterar, Excluir e Visualizar** (autor, 01/01/2027) são geradas para **todo** conceito, com os mesmos nomes no cadastro e no processo
 (`CONCEPT_OPERATIONS`, em `requirementPlan.ts`). São os do menu padrão do TOTVS Protheus, o padrão de mercado que ele escolheu, e não pedem troca: o
 aluno desmarca o que o sistema não tem e acrescenta o que só o negócio dele faz (renovar, devolver, quitar). Trocar o nome pelo do negócio
-("Emprestar exemplar") é opcional; o exemplo da biblioteca usa os quatro.
+("Emprestar exemplar") é opcional; o exemplo da biblioteca usa os quatro, e o glossário dele leva a palavra do balcão ao nome do sistema
+("Emprestar": no sistema, é incluir um empréstimo).
 
 - **Excluir** é para o lançamento feito por engano: sai das listas. **Cancelar** não é gerado: é requisito a mais, para quando o registro continua à
   vista como cancelado.
@@ -138,7 +139,7 @@ testes em `domainModel.test.mjs`).
 - **A ferramenta não decide pelo aluno.** Do diagrama de classes ela só percebe que existe uma ligação entre dois contextos
   (`relationHints`), e das regras, que uma vale nos dois (`mapHints`); quem fornece e o tipo da ligação são escolha dele. As listas "Falta" avisam, nunca bloqueiam.
 - "Trazer dos Conceitos" cria um termo por conceito, com um nome no código sugerido. Nome que começa com minúscula é operação
-  (`devolverExemplar`), e por isso não vira classe.
+  (`incluirDevolucao`), e por isso não vira classe.
 - **A coluna "Não usar" contra as regras** (`forbiddenWordHints`, em `glossaryWords.ts`, com testes): a dica aparece na aba do glossário e
   no cartão das regras como "Confira", nunca em "Falta", porque a mesma palavra pode estar certa ali com outro sentido. Palavra que também é termo do
   glossário, ou parte de um, fica de fora de propósito; sigla só casa em maiúsculas ("OS" não é "os").

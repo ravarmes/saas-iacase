@@ -465,7 +465,7 @@ const wordsOf = (text: string): string[] =>
     .split(/[^A-Za-z0-9]+/)
     .filter(Boolean);
 
-/** "Código de barras" becomes CodigoDeBarras. An operation (emprestarExemplar) is up to the student. */
+/** "Código de barras" becomes CodigoDeBarras. An operation (incluirEmprestimo) is up to the student. */
 export const suggestCodeName = (term: string): string =>
   wordsOf(term).map(word => word[0].toUpperCase() + (word === word.toUpperCase() && word.length > 1 ? word.slice(1).toLowerCase() : word.slice(1))).join('');
 

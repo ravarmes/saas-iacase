@@ -19,7 +19,7 @@ import {
 const lend = (extra = {}) => ({
   id: 'DCU03',
   code: 'UC03',
-  name: 'Emprestar exemplar',
+  name: 'Incluir Empréstimo',
   summary: '',
   actors: ['Bibliotecária'],
   context: 'Circulação',

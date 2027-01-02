@@ -185,9 +185,9 @@ test('says which criterion or flow cites a rule that is not in the list', () => 
 
 test('converts the rules typed in the old field, once per rule, and links every requirement that cites it', () => {
   const doc = docOf([
-    requirement('RF01', { nonFunctionalNotes: 'RN-01 (enunciado em Emprestar exemplar)' }),
+    requirement('RF01', { nonFunctionalNotes: 'RN-01 (enunciado em Incluir Empréstimo)' }),
     requirement('RF02', { nonFunctionalNotes: 'RN-01 — aluno com multa não retira exemplar.\nRN-02: no máximo 3 empréstimos.\nA senha expira no primeiro acesso.' }),
-    requirement('RF03', { nonFunctionalNotes: 'RN-01 e RN-02 (enunciados em Emprestar exemplar)' }),
+    requirement('RF03', { nonFunctionalNotes: 'RN-01 e RN-02 (enunciados em Incluir Empréstimo)' }),
     requirement('RF04', { nonFunctionalNotes: '• RN 3 — a busca aceita acento. RN-04 — o ISBN é opcional; quando informado, é conferido.' }),
     requirement('RF05', { nonFunctionalNotes: '1. Todo cliente pode reservar.' })
   ]);
@@ -234,8 +234,8 @@ test('a reference with something else in the line is never thrown away nor taken
     'RN-01 — Ver também o professor: limite de 5 exemplares.',
     'RN-01 (idem, mas para professor o prazo é de 30 dias)',
     'RN-01: mesma regra, exceto para obra rara, que não sai da biblioteca',
-    'RN-01 (enunciado em Emprestar exemplar, só que para 5 exemplares)',
-    'RN-01 e RN-09 (enunciados em Emprestar exemplar)'
+    'RN-01 (enunciado em Incluir Empréstimo, só que para 5 exemplares)',
+    'RN-01 e RN-09 (enunciados em Incluir Empréstimo)'
   ];
   const pointers = ['RN-01', 'RN-01 (idem)', 'RN-01: mesma regra.', 'RN-01 (ver RF06)'];
   const doc = docOf([...remarks, ...pointers, 'RN-01 — Aluno com multa não retira exemplar.'].map((nonFunctionalNotes, i) => requirement(`RF0${i + 1}`, { nonFunctionalNotes })));

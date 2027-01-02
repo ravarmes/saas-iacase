@@ -74,7 +74,7 @@ export const DomainConceptsView: React.FC = () => {
         </div>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <h2 style={{ fontSize: '1.25rem', fontWeight: 800 }}>Conceitos do Domínio</h2>
+            <h2 style={{ fontSize: '1.25rem', fontWeight: 800 }}>Conceitos de Domínio</h2>
             <span className="badge badge-purple" style={{ fontSize: '0.75rem' }}>
               {activeProject.acronym}
             </span>

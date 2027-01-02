@@ -67,7 +67,7 @@ const conceptsIn = (textOf: (requirement: FunctionalRequirement) => string) =>
     project => new Map(requirementsOf(project).map(requirement => [requirement, new Set(conceptsOf(project).filter(({ name }) => mentions(textOf(requirement), name)).map(({ id }) => id))]))
   );
 const conceptsInName = conceptsIn(({ name }) => name);
-/** "Incluir Empréstimo" has one concept in its name. The others are in its purpose: "Registrar a saída de um exemplar para o aluno". */
+/** "Inserir Empréstimo" has one concept in its name. The others are in its purpose: "Registrar a saída de um exemplar para o aluno". */
 const conceptsInText = conceptsIn(({ name, purpose }) => `${name}. ${purpose || ''}`);
 /** "Receber exemplares" names Exemplar. */
 const isNamedIn = (project: Project, { id }: DomainConcept, requirement: FunctionalRequirement): boolean => !!conceptsInName(project).get(requirement)?.has(id);

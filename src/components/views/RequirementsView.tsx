@@ -591,7 +591,7 @@ ${fieldsHTML}
   const handleGenerateRequirementsFromDomainConcepts = () => {
     const domainConcepts = activeProject.domainConcepts || [];
     if (domainConcepts.length === 0) {
-      alert('Nenhum conceito do domínio cadastrado. Adicione conceitos na opção "Conceitos do Domínio".');
+      alert('Nenhum conceito do domínio cadastrado. Adicione conceitos na opção "Conceitos de Domínio".');
       return;
     }
 
@@ -736,7 +736,7 @@ ${fieldsHTML}
           </button>
           <button className="btn btn-primary" onClick={() => openBatchModal()}>
             <Plus size={16} />
-            <span>+ Criar Conceito em Lote (CRUD)</span>
+            <span>+ Criar Conceito em Lote</span>
           </button>
         </div>
       </div>
@@ -804,7 +804,7 @@ ${fieldsHTML}
           <div style={{ display: 'flex', gap: '0.5rem' }}>
             <button className="btn btn-primary btn-sm" onClick={() => openBatchModal()}>
               <Sparkles size={15} />
-              <span>Gerar Conceito CRUD</span>
+              <span>Gerar Requisitos em Lote</span>
             </button>
 
             {!showAddCategoryInput ? (
@@ -1486,7 +1486,7 @@ ${fieldsHTML}
             <div style={{ padding: '1.25rem 1.5rem', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                 <Sparkles color="var(--accent-primary)" size={20} />
-                <h3 style={{ fontSize: '1.2rem', fontWeight: 700 }}>Gerar Requisitos em Lote por Conceito (CRUD)</h3>
+                <h3 style={{ fontSize: '1.2rem', fontWeight: 700 }}>Gerar Requisitos em Lote por Conceito</h3>
               </div>
               <button className="btn btn-outline btn-sm" onClick={() => setShowBatchModal(false)}>✕</button>
             </div>
@@ -1646,7 +1646,7 @@ ${fieldsHTML}
                   <input
                     type="text"
                     className="form-input"
-                    placeholder={editingRF.req.reportKey ? 'Ex.: Obras mais emprestadas' : 'Ex.: Incluir Aluno'}
+                    placeholder={editingRF.req.reportKey ? 'Ex.: Obras mais emprestadas' : 'Ex.: Inserir Aluno'}
                     value={editingRF.req.name}
                     onChange={e => setEditingRF({ ...editingRF, req: { ...editingRF.req, name: e.target.value } })}
                   />

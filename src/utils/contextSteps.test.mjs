@@ -44,10 +44,10 @@ const library = (extra = {}) => ({
         id: 'b',
         name: 'Processos de Negócio',
         requirements: [
-          req('Incluir Empréstimo', 'Empréstimo', ['RN-01', 'RN-02'], 'Bibliotecária, Aluno'),
+          req('Inserir Empréstimo', 'Empréstimo', ['RN-01', 'RN-02'], 'Bibliotecária, Aluno'),
           req('Quitar multa', 'Multa', ['RN-01']),
-          req('Incluir Obra', 'Catalogação de obras', [], 'Catalogadora'),
-          req('Incluir Pedido', 'Compra', ['RN-09']),
+          req('Inserir Obra', 'Catalogação de obras', [], 'Catalogadora'),
+          req('Inserir Pedido', 'Compra', ['RN-09']),
           req('Enviar pedido', 'Compra', ['RN-09'])
         ]
       },
@@ -166,9 +166,9 @@ test('brings what the project says about the two sides', () => {
 test('the shared words come from the name and from the purpose of the requirements', () => {
   const project = startPlan(library());
   const words = changed => factsOfPair(changed, [idOf(changed, 'Empréstimo'), idOf(changed, 'Multa')]).sharedWords;
-  // Each name has only the concept of the requirement: "Incluir Empréstimo", "Quitar multa"
+  // Each name has only the concept of the requirement: "Inserir Empréstimo", "Quitar multa"
   assert.deepEqual(words(project), []);
-  const purposes = { 'Incluir Empréstimo': 'Registrar a saída para o aluno.', 'Quitar multa': 'Registrar o que os alunos pagaram pelo atraso do empréstimo.' };
+  const purposes = { 'Inserir Empréstimo': 'Registrar a saída para o aluno.', 'Quitar multa': 'Registrar o que os alunos pagaram pelo atraso do empréstimo.' };
   const withPurposes = structuredClone(project);
   withPurposes.requirementsDoc.functionalCategories[1].requirements.forEach(item => Object.assign(item, { purpose: purposes[item.name] ?? '' }));
   assert.deepEqual(words(withPurposes), ['Aluno', 'Empréstimo']);
@@ -310,7 +310,7 @@ test('joining by mistake and separating again gives each side its name back', ()
 test('the use case follows the concept of its requirement, unless it was put somewhere else by hand', () => {
   const useCases = [
     { id: 'DCU01', name: 'Quitar multa', linkedRequirementIds: ['Quitar multa'] },
-    { id: 'DCU02', name: 'Emprestar', linkedRequirementIds: ['Incluir Empréstimo'], context: 'Balcão' }
+    { id: 'DCU02', name: 'Emprestar', linkedRequirementIds: ['Inserir Empréstimo'], context: 'Balcão' }
   ];
   const project = startPlan(library({ useCases }));
   const named = nameCluster(project, idOf(project, 'Multa'), 'Financeiro');

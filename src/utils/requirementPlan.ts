@@ -29,20 +29,20 @@ export interface ConceptOperation {
 }
 
 /**
- * The same four operations, with the same names, for registrations and for events: the ones of the standard menu of TOTVS
- * Protheus. Excluding an event is for one recorded by mistake: it leaves the lists, and the history keeps who did it and why.
+ * The same four operations, with the same names, for registrations and for events: close to the standard menu of TOTVS
+ * Protheus, which says Incluir for Inserir. Excluding an event is for one recorded by mistake: it leaves the lists, and the history keeps who did it and why.
  * The names may stay as they are. The student takes out the operations the system does not have and adds what only the
  * business does, like renewing, or cancelling when the record stays in sight as cancelled.
  */
 export const CONCEPT_OPERATIONS: Record<DomainConceptCategory, ConceptOperation[]> = {
   Cadastro: [
-    { verb: 'Incluir', purpose: c => `Permitir a inclusão de ${c}.` },
+    { verb: 'Inserir', purpose: c => `Permitir a inserção de ${c}.` },
     { verb: 'Alterar', purpose: c => `Permitir a alteração dos dados de ${c}.` },
     { verb: 'Excluir', purpose: c => `Permitir a exclusão ou a inativação de ${c}.` },
     { verb: 'Visualizar', purpose: c => `Listar ${c}, com filtros, e abrir os dados de um registro na mesma tela.` }
   ],
   Processo: [
-    { verb: 'Incluir', purpose: c => `Permitir o registro de ${c}, com a data e quem incluiu.` },
+    { verb: 'Inserir', purpose: c => `Permitir o registro de ${c}, com a data e quem inseriu.` },
     { verb: 'Alterar', purpose: c => `Permitir a correção dos dados de ${c}.` },
     {
       verb: 'Excluir',
@@ -76,7 +76,7 @@ export const conceptCategoryOf = (categoryName: string): DomainConceptCategory |
 };
 
 /** The last five are what older projects have: their concepts are not generated again. */
-const OPERATION_VERBS = ['Incluir', 'Alterar', 'Excluir', 'Visualizar', 'Inserir', 'Remover', 'Consultar', 'Registrar', 'Cancelar'];
+const OPERATION_VERBS = ['Inserir', 'Alterar', 'Excluir', 'Visualizar', 'Incluir', 'Remover', 'Consultar', 'Registrar', 'Cancelar'];
 
 /** Belongs to the concept, or was typed by hand with the name the generator would give it. */
 export const isOfConcept = (requirement: FunctionalRequirement, concept: string): boolean =>

@@ -15,7 +15,7 @@ const SECTIONS: { kind: DomainConceptCategory; title: string; hint: string }[] =
   {
     kind: 'Processo',
     title: 'Processos',
-    hint: 'O que acontece uma vez e pronto, como uma devolução, costuma ter só o Incluir. O que só o seu negócio faz, como renovar ou cancelar, você acrescenta depois de criar.'
+    hint: 'O que acontece uma vez e pronto, como uma devolução, costuma ter só o Inserir. Excluir é para o que foi lançado por engano. Depois de criar, acrescente o que só o seu negócio faz, como renovar, e o Cancelar, se o registro continua à vista como cancelado.'
   }
 ];
 
@@ -46,7 +46,7 @@ export const ConceptPlanDialog: React.FC<ConceptPlanDialogProps> = ({ concepts, 
 
         <div style={{ padding: '1.25rem 1.5rem', display: 'flex', flexDirection: 'column', gap: '1.1rem', overflowY: 'auto' }}>
           <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
-            Cada operação marcada vira um requisito. Desmarque a que o negócio não tem.
+            Cada operação marcada vira um requisito. Desmarque a que o negócio não tem. Visualizar já lista, filtra e abre um registro.
           </p>
           {SECTIONS.map(({ kind, title, hint }) => {
             const ofKind = concepts.filter(({ category }) => category === kind);

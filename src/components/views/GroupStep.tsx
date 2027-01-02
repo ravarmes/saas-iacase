@@ -21,7 +21,7 @@ export const GroupStep: React.FC<{ project: Project }> = ({ project }) => {
       <div className="card">
         <h3 style={cardTitle}>Passo 1: agrupar</h3>
         <p style={cardIntro}>Os grupos saem dos conceitos. Escreva primeiro os cadastros e os eventos do sistema.</p>
-        <button className="btn btn-primary btn-sm" onClick={() => setCurrentView('domain-concepts')}>Ir para Conceitos do Domínio</button>
+        <button className="btn btn-primary btn-sm" onClick={() => setCurrentView('domain-concepts')}>Ir para Conceitos de Domínio</button>
       </div>
     );
   }

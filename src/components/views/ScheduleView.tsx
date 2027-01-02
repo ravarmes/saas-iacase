@@ -1877,7 +1877,7 @@ const TaskEditorModal: React.FC<TaskEditorModalProps> = ({ task, tasks, resource
               className="form-input"
               value={task.name}
               onChange={e => onChange({ ...task, name: e.target.value })}
-              placeholder="Ex: Circulação · Incluir Empréstimo"
+              placeholder="Ex: Circulação · Inserir Empréstimo"
             />
           </div>
 

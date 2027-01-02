@@ -330,7 +330,7 @@ test('a field with date and time is a DateTime', () => {
 });
 
 test('a concept named as an operation is a method somewhere else', () => {
-  const domainModel = { ...EMPTY_DOMAIN_MODEL, glossary: [{ id: 't', term: 'Empréstimo', codeName: 'incluirEmprestimo' }] };
+  const domainModel = { ...EMPTY_DOMAIN_MODEL, glossary: [{ id: 't', term: 'Empréstimo', codeName: 'inserirEmprestimo' }] };
   const plan = planClasses(projectOf({ Empréstimo: [field('Data prevista', 'date')], Exemplar: [field('Código de barras')], Aluno: [field('Empréstimo')] }, { domainModel }));
   const loan = plan.find(({ concept: name }) => name === 'Empréstimo');
   assert.equal(loan.isSuggested, false);
@@ -371,7 +371,7 @@ test('a class with a name of its own gets the fields of the concept whose requir
     { 'Aquisição de exemplares': [field('Fornecedor')], Aviso: [field('Pedido')] },
     { domainConcepts: [concept('Aquisição de exemplares', 'Processo'), concept('Aviso', 'Processo')], conceptualModel: modelOf([node('Pedido'), node('Fornecedor'), node('Aviso')], []) }
   );
-  project.requirementsDoc.functionalCategories[0].requirements = [{ id: 'RF01', name: 'Incluir Pedido de Compra', subConcept: 'Aquisição de exemplares' }];
+  project.requirementsDoc.functionalCategories[0].requirements = [{ id: 'RF01', name: 'Inserir Pedido de Compra', subConcept: 'Aquisição de exemplares' }];
   const { plan } = generate(project);
   assert.deepEqual(plan.map(({ name, isSuggested }) => [name, isSuggested]), [['Pedido', true], ['Aviso', true], ['Fornecedor', true]]);
   assert.deepEqual(summary(plan[0]), ['id: String', 'fornecedorId: String']);

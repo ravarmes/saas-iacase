@@ -134,7 +134,7 @@ const USE_CASES = {
     { id: 'sb', type: 'system_boundary', x: 200, y: 0, width: 400, height: 500, label: 'Fronteira', systemTitle: 'Biblioteca' },
     { id: 'aluno', type: 'actor', x: 20, y: 50, width: 70, height: 90, label: 'Aluno' },
     { id: 'bib', type: 'actor', x: 20, y: 250, width: 70, height: 90, label: 'Bibliotecária' },
-    { id: 'uc1', type: 'usecase', x: 300, y: 50, width: 140, height: 50, label: 'Incluir Empréstimo', linkedEntityId: 'DCU01' },
+    { id: 'uc1', type: 'usecase', x: 300, y: 50, width: 140, height: 50, label: 'Inserir Empréstimo', linkedEntityId: 'DCU01' },
     { id: 'uc2', type: 'usecase', x: 300, y: 150, width: 140, height: 50, label: 'Entrar' },
     { id: 'uc3', type: 'usecase', x: 900, y: 150, width: 140, height: 50, label: 'De fora' }
   ],
@@ -147,8 +147,8 @@ const USE_CASES = {
 
 test('the use case diagram goes to the text and comes back, with who is inside the frame', () => {
   const drawing = drawingOfUseCases(USE_CASES);
-  assert.match(drawing.text, /systemBoundary Biblioteca\["Biblioteca"\]\n {4}IncluirEmprestimo\("Incluir Empréstimo"\)\n {4}Entrar\("Entrar"\)\n {2}end\n {2}DeFora/);
-  assert.equal(drawing.linkIds['IncluirEmprestimo>Entrar'], 'e2');
+  assert.match(drawing.text, /systemBoundary Biblioteca\["Biblioteca"\]\n {4}InserirEmprestimo\("Inserir Empréstimo"\)\n {4}Entrar\("Entrar"\)\n {2}end\n {2}DeFora/);
+  assert.equal(drawing.linkIds['InserirEmprestimo>Entrar'], 'e2');
   const { parsed, ignored } = readUseCaseText(drawing.text);
   assert.deepEqual(ignored, []);
   const back = applyUseCaseText(USE_CASES, parsed, 'replace');
@@ -164,8 +164,8 @@ test('use cases drawn as a flowchart, as assistants do, are read too', () => {
     Aluno((Aluno))
     Bib[/"Bibliotecária"/]
     subgraph S["Sistema da biblioteca"]
-      UC1([Incluir Reserva])
-      UC2([Incluir Empréstimo])
+      UC1([Inserir Reserva])
+      UC2([Inserir Empréstimo])
       UC3([Entrar])
     end
     Aluno --> UC1 & UC2
@@ -174,7 +174,7 @@ test('use cases drawn as a flowchart, as assistants do, are read too', () => {
     UC1 -.->|include| UC3`);
   assert.deepEqual(ignored, []);
   assert.deepEqual(parsed.boundaries, ['Sistema da biblioteca']);
-  assert.deepEqual(parsed.elements.map(({ label, type }) => `${type}:${label}`), ['actor:Aluno', 'actor:Bibliotecária', 'usecase:Incluir Reserva', 'usecase:Incluir Empréstimo', 'usecase:Entrar']);
+  assert.deepEqual(parsed.elements.map(({ label, type }) => `${type}:${label}`), ['actor:Aluno', 'actor:Bibliotecária', 'usecase:Inserir Reserva', 'usecase:Inserir Empréstimo', 'usecase:Entrar']);
   assert.deepEqual(parsed.relations.map(({ source, target, type }) => `${source}>${target}:${type}`), ['Aluno>UC1:association', 'Aluno>UC2:association', 'Bib>UC2:association', 'UC2>UC3:include', 'UC1>UC3:include']);
 });
 

@@ -389,7 +389,7 @@ const identifyingField = (concept: DomainConcept, fields: ConceptField[]): Conce
 /** Names that any concept may have: "Nome" of a student says nothing about the supplier, who is also found by name. */
 const GENERIC_FIELDS = new Set(['nome', 'nomeCompleto', 'descricao', 'titulo', 'codigo', 'numero', 'tipo']);
 
-/** The ubiquitous language may name a concept as an operation (incluirDevolucao): then it is a method, not a class. */
+/** The ubiquitous language may name a concept as an operation (inserirDevolucao): then it is a method, not a class. */
 const isOperation = (codeName: string): boolean => /^[a-z]/.test(codeName);
 
 const sameCode = (a: string, b: string): boolean => suggestCodeName(a).toLowerCase() === suggestCodeName(b).toLowerCase();

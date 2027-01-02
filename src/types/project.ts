@@ -100,7 +100,7 @@ export interface DatabaseModel {
   tables: DatabaseTable[];
 }
 
-// 0. Conceitos do Domínio
+// 0. Conceitos de Domínio
 export type DomainConceptCategory = 'Cadastro' | 'Processo';
 
 export interface DomainConcept {

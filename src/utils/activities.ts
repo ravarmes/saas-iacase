@@ -38,7 +38,7 @@ const REQUIREMENTS = activity(
   '03',
   'Levantar os requisitos',
   'requisitos',
-  'Clique em Gerar Requisitos por Conceitos, exclua o que não existe no negócio e preencha os campos de cada conceito.',
+  'Clique em Gerar Requisitos por Conceitos, desmarque o que o negócio não tem, acrescente o que só ele faz e preencha os campos de cada conceito.',
   'Confira',
   'a IA procura o requisito e o campo que faltam'
 );

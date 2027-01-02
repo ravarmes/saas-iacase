@@ -323,7 +323,7 @@ export const missingRuleIssues = (useCase: UseCase, doc: RequirementsDocument | 
 
 /** "RN-01 — enunciado", with any dash, colon or period between them. */
 const TYPED_RULE = /^[\s•*·-]*RN\s*[-–—]?\s*(\d+)\s*[—–:.-]\s*(\S.*)$/i;
-/** "RN-01", "RN-01 e RN-02 (enunciados em Incluir Empréstimo)", "RN-01 (idem)": points to a rule written elsewhere and says nothing else. */
+/** "RN-01", "RN-01 e RN-02 (enunciados em Inserir Empréstimo)", "RN-01 (idem)": points to a rule written elsewhere and says nothing else. */
 const POINTER =
   /^[\s•*·-]*(RN\s*[-–—]?\s*\d+(?:(?:\s*,\s*|\s+e\s+)(?:RN\s*[-–—]?\s*)?\d+)*)[\s—–:.-]*(?:\(?\s*(?:enunciad[oa]s?\s+(?:em|no|na|nos|nas)\s+[^:;,.()]+|(?:ver|veja)\s+(?:o\s+)?RF\s*-?\s*\d+|idem|mesma regra)\s*\)?[\s.]*)?$/i;
 /** "RN-01: mesma regra, exceto para obra rara" depends on another line, so it cannot be the statement of the rule. */

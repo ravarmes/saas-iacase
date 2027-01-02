@@ -35,15 +35,15 @@ As regras de leitura do documento vivem em `src/utils/requirementsUtils.ts`. `Re
 
 ## ⚖️ Regras de Negócio: a lista de Regras de Negócio e os RNF
 
-**Incluir, Alterar, Excluir e Visualizar** (autor, 01/01/2027) são geradas para **todo** conceito, com os mesmos nomes no cadastro e no processo
-(`CONCEPT_OPERATIONS`, em `requirementPlan.ts`). São os do menu padrão do TOTVS Protheus, o padrão de mercado que ele escolheu, e não pedem troca: o
+**Inserir, Alterar, Excluir e Visualizar** (autor, 01/01/2027) são geradas para **todo** conceito, com os mesmos nomes no cadastro e no processo
+(`CONCEPT_OPERATIONS`, em `requirementPlan.ts`). São quase os do menu padrão do TOTVS Protheus, que diz *Incluir* no lugar de *Inserir*, e não pedem troca: o
 aluno desmarca o que o sistema não tem e acrescenta o que só o negócio dele faz (renovar, devolver, quitar). Trocar o nome pelo do negócio
 ("Emprestar exemplar") é opcional; o exemplo da biblioteca usa os quatro, e o glossário dele leva a palavra do balcão ao nome do sistema
-("Emprestar": no sistema, é incluir um empréstimo).
+("Emprestar": no sistema, é inserir um empréstimo).
 
 - **Excluir** é para o lançamento feito por engano: sai das listas. **Cancelar** não é gerado: é requisito a mais, para quando o registro continua à
   vista como cancelado.
-- Inserir, Remover, Consultar, Registrar e Cancelar, dos projetos antigos, continuam reconhecidos (`OPERATION_VERBS`), e nada é renomeado sozinho.
+- Incluir, Remover, Consultar, Registrar e Cancelar, dos projetos antigos, continuam reconhecidos (`OPERATION_VERBS`), e nada é renomeado sozinho.
 
 Regra de negócio não é requisito: ela valeria mesmo com fichas de papel. Por isso tem lista própria no Documento de Requisitos
 (seção 4, `requirementsDoc.businessRules`), e requisito e critério de aceite **apontam** para ela. O código vive em
@@ -134,13 +134,13 @@ testes em `domainModel.test.mjs`).
     (`withoutEmptyGroups`), e um grupo juntado guarda o nome que tinha (`formerContextId`), para o caso de ser separado de novo.
   - Três ou quatro pistas iguais juntam, três ou quatro que mudam separam. No empate a equipe decide e escreve o motivo. A ferramenta mostra o
     que o projeto já diz (linhas do modelo, regras, atores) e conta; quem responde é o aluno. A pista das palavras lê o nome e a finalidade
-    do requisito, porque o nome só tem um conceito (*Incluir Empréstimo*); o agrupamento do passo 1 lê só o nome.
+    do requisito, porque o nome só tem um conceito (*Inserir Empréstimo*); o agrupamento do passo 1 lê só o nome.
   - Contexto trocado no JSON, fora da ferramenta, vence o grupo guardado (`planOf`).
   - Contexto de relatório e de classe sem conceito de mesmo nome se escolhe no passo 3.
 - **A ferramenta não decide pelo aluno.** Do diagrama de classes ela só percebe que existe uma ligação entre dois contextos
   (`relationHints`), e das regras, que uma vale nos dois (`mapHints`); quem fornece e o tipo da ligação são escolha dele. As listas "Falta" avisam, nunca bloqueiam.
 - "Trazer dos Conceitos" cria um termo por conceito, com um nome no código sugerido. Nome que começa com minúscula é operação
-  (`incluirDevolucao`), e por isso não vira classe.
+  (`inserirDevolucao`), e por isso não vira classe.
 - **A coluna "Não usar" contra as regras** (`forbiddenWordHints`, em `glossaryWords.ts`, com testes): a dica aparece na aba do glossário e
   no cartão das regras como "Confira", nunca em "Falta", porque a mesma palavra pode estar certa ali com outro sentido. Palavra que também é termo do
   glossário, ou parte de um, fica de fora de propósito; sigla só casa em maiúsculas ("OS" não é "os").

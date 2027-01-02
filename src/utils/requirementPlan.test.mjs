@@ -82,8 +82,8 @@ test('what was left for later is not asked for', () => {
 test('registrations and events get the same four operations', () => {
   const { categories, added, skipped } = generateConceptRequirements([], library().domainConcepts, 'Bibliotecária');
   assert.deepEqual(names(categories), [
-    ['Manutenção de Cadastros', ['Incluir Aluno', 'Alterar Aluno', 'Excluir Aluno', 'Visualizar Aluno']],
-    ['Processos de Negócio', ['Incluir Empréstimo', 'Alterar Empréstimo', 'Excluir Empréstimo', 'Visualizar Empréstimo']],
+    ['Manutenção de Cadastros', ['Inserir Aluno', 'Alterar Aluno', 'Excluir Aluno', 'Visualizar Aluno']],
+    ['Processos de Negócio', ['Inserir Empréstimo', 'Alterar Empréstimo', 'Excluir Empréstimo', 'Visualizar Empréstimo']],
     ['Relatórios', []]
   ]);
   assert.equal(added, 8);
@@ -95,7 +95,7 @@ test('a concept that already has requirements is left alone, so renaming and del
   const { requirementsDoc, domainConcepts } = library();
   const concepts = [...domainConcepts, { id: 'r', name: 'Reserva', category: 'Processo', description: '' }];
   const { categories, added, skipped } = generateConceptRequirements(requirementsDoc.functionalCategories, concepts, 'Bibliotecária');
-  assert.deepEqual(categories[1].requirements.map(r => r.name), ['Emprestar exemplar', 'Cancelar empréstimo', 'Incluir Reserva', 'Alterar Reserva', 'Excluir Reserva', 'Visualizar Reserva']);
+  assert.deepEqual(categories[1].requirements.map(r => r.name), ['Emprestar exemplar', 'Cancelar empréstimo', 'Inserir Reserva', 'Alterar Reserva', 'Excluir Reserva', 'Visualizar Reserva']);
   assert.equal(added, 4);
   assert.deepEqual(skipped, ['Aluno', 'Empréstimo']);
   assert.equal(requirementsDoc.functionalCategories[1].requirements.length, 2, 'the current document is not changed');
@@ -107,9 +107,9 @@ test('only the operations that were chosen become requirements', () => {
     { id: 'd', name: 'Devolução', category: 'Processo', description: '' },
     { id: 'm', name: 'Multa', category: 'Processo', description: '' }
   ];
-  const { categories, added } = generateConceptRequirements([], concepts, '', ({ id }, verb) => id === 'a' || (id === 'd' && verb === 'Incluir'));
+  const { categories, added } = generateConceptRequirements([], concepts, '', ({ id }, verb) => id === 'a' || (id === 'd' && verb === 'Inserir'));
   assert.equal(added, 5);
-  assert.deepEqual(categories[1].requirements.map(({ name }) => name), ['Incluir Devolução']);
+  assert.deepEqual(categories[1].requirements.map(({ name }) => name), ['Inserir Devolução']);
   assert.deepEqual(conceptsWithoutRequirements(categories, concepts).map(({ name }) => name), ['Multa'], 'the concept left without any is offered again');
 });
 

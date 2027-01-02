@@ -133,7 +133,8 @@ testes em `domainModel.test.mjs`).
   - **Nada que o aluno respondeu se perde sem ele pedir**: o grupo que fica vazio passa as comparações dele a um dos que ele juntava
     (`withoutEmptyGroups`), e um grupo juntado guarda o nome que tinha (`formerContextId`), para o caso de ser separado de novo.
   - Três ou quatro pistas iguais juntam, três ou quatro que mudam separam. No empate a equipe decide e escreve o motivo. A ferramenta mostra o
-    que o projeto já diz (linhas do modelo, regras, atores) e conta; quem responde é o aluno.
+    que o projeto já diz (linhas do modelo, regras, atores) e conta; quem responde é o aluno. A pista das palavras lê o nome e a finalidade
+    do requisito, porque o nome só tem um conceito (*Incluir Empréstimo*); o agrupamento do passo 1 lê só o nome.
   - Contexto trocado no JSON, fora da ferramenta, vence o grupo guardado (`planOf`).
   - Contexto de relatório e de classe sem conceito de mesmo nome se escolhe no passo 3.
 - **A ferramenta não decide pelo aluno.** Do diagrama de classes ela só percebe que existe uma ligação entre dois contextos

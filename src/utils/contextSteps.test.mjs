@@ -163,6 +163,19 @@ test('brings what the project says about the two sides', () => {
   assert.deepEqual(factsOfPair(project, [idOf(project, 'Compra'), idOf(project, 'Obra')]).lines, ['Pedido e Obra']);
 });
 
+test('the shared words come from the name and from the purpose of the requirements', () => {
+  const project = startPlan(library());
+  const words = changed => factsOfPair(changed, [idOf(changed, 'Empréstimo'), idOf(changed, 'Multa')]).sharedWords;
+  // Each name has only the concept of the requirement: "Incluir Empréstimo", "Quitar multa"
+  assert.deepEqual(words(project), []);
+  const purposes = { 'Incluir Empréstimo': 'Registrar a saída para o aluno.', 'Quitar multa': 'Registrar o que os alunos pagaram pelo atraso do empréstimo.' };
+  const withPurposes = structuredClone(project);
+  withPurposes.requirementsDoc.functionalCategories[1].requirements.forEach(item => Object.assign(item, { purpose: purposes[item.name] ?? '' }));
+  assert.deepEqual(words(withPurposes), ['Aluno', 'Empréstimo']);
+  // The purpose is only a clue for the comparison: the groups do not change because of it
+  assert.deepEqual(affinitiesOf(withPurposes, withPurposes.domainConcepts[0]), affinitiesOf(project, project.domainConcepts[0]));
+});
+
 test('warns of a comparison that another one contradicts, and of a tie without a reason', () => {
   let project = startPlan(library());
   project = compare(project, 'Empréstimo', 'Multa', SAME);

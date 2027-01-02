@@ -62,11 +62,16 @@ const requirementsByConcept = remembered(project => {
 });
 const requirementsOfConcept = (project: Project, { id }: DomainConcept): FunctionalRequirement[] => requirementsByConcept(project).get(id) ?? [];
 
-const conceptsByRequirement = remembered(
-  project => new Map(requirementsOf(project).map(requirement => [requirement, new Set(conceptsOf(project).filter(({ name }) => mentions(requirement.name, name)).map(({ id }) => id))]))
-);
+const conceptsIn = (textOf: (requirement: FunctionalRequirement) => string) =>
+  remembered(
+    project => new Map(requirementsOf(project).map(requirement => [requirement, new Set(conceptsOf(project).filter(({ name }) => mentions(textOf(requirement), name)).map(({ id }) => id))]))
+  );
+const conceptsInName = conceptsIn(({ name }) => name);
+/** "Incluir Empréstimo" has one concept in its name. The others are in its purpose: "Registrar a saída de um exemplar para o aluno". */
+const conceptsInText = conceptsIn(({ name, purpose }) => `${name}. ${purpose || ''}`);
 /** "Receber exemplares" names Exemplar. */
-const isNamedIn = (project: Project, { id }: DomainConcept, requirement: FunctionalRequirement): boolean => !!conceptsByRequirement(project).get(requirement)?.has(id);
+const isNamedIn = (project: Project, { id }: DomainConcept, requirement: FunctionalRequirement): boolean => !!conceptsInName(project).get(requirement)?.has(id);
+const isSpokenOfIn = (project: Project, { id }: DomainConcept, requirement: FunctionalRequirement): boolean => !!conceptsInText(project).get(requirement)?.has(id);
 
 /** By its requirement. The use case of a report has none: the context of a report is the student's choice. */
 const conceptOfUseCase = (project: Project, { linkedRequirementIds }: UseCase): DomainConcept | undefined => {
@@ -444,7 +449,7 @@ export interface PairFacts {
   groupIds: [string, string];
   sides: [ComparedSide, ComparedSide];
   sharedRules: string[];
-  /** Concepts that the requirements of both sides name. */
+  /** Concepts that the requirements of both sides speak of, in the name or in the purpose. */
   sharedWords: string[];
   lines: string[];
   weight: number;
@@ -470,7 +475,7 @@ export const factsOfPair = (project: Project, groupIds: [string, string]): PairF
   const requirements = ids.map(side => namesOf(project, side).flatMap(concept => requirementsOfConcept(project, concept)));
   const rules = requirements.map(rulesOf);
   const sharedRules = rules[0].filter(id => rules[1].includes(id));
-  const names = (side: number, concept: DomainConcept): boolean => ids[side].includes(concept.id) || requirements[side].some(requirement => isNamedIn(project, concept, requirement));
+  const names = (side: number, concept: DomainConcept): boolean => ids[side].includes(concept.id) || requirements[side].some(requirement => isSpokenOfIn(project, concept, requirement));
   const lines = conceptLines(project)
     .filter(({ ends: [a, b] }) => (ids[0].includes(a) && ids[1].includes(b)) || (ids[1].includes(a) && ids[0].includes(b)))
     .map(({ text }) => text);
